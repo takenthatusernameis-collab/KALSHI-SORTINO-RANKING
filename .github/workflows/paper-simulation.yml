@@ -24,6 +24,8 @@ jobs:
   paper-simulation:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      EXPORT_REPORTS_ON_PUSH: ${{ github.event_name == 'push' && 'true' || 'false' }}
     steps:
       - name: Configure Git for repository object format
         run: git config --global init.defaultObjectFormat sha256
