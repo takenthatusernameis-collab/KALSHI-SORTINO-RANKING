@@ -138,10 +138,23 @@ def sync_historical_data(client, db, perpetual_markets, now_ts):
     return warnings
 
 
+def market_is_perpetual(market: dict[str, Any]) -> bool:
+    """Require the exchange's perpetual-contract ticker class and no expiry.
+
+    The current margin catalogue also includes instruments whose ticker/title
+    identify finite rolling futures, but whose public response omits
+    expiration_ts. A non-expiry field alone is therefore insufficient. Every
+    perpetual instrument observed in the live catalogue uses the PERP suffix;
+    FUTURE tickers are excluded regardless of missing expiry metadata.
+    """
+    ticker = str(market.get("ticker", "")).upper()
+    return ticker.endswith("PERP") and market.get("expiration_ts") in (None, "")
+
+
 def configure():
     # Refresh the daily history several times per day; data remains idempotent.
     core.HISTORY_SYNC_SECONDS = 6 * 60 * 60
-    core.market_is_perpetual = lambda market: market.get("expiration_ts") in (None, "")
+    core.market_is_perpetual = market_is_perpetual
     core.daily_returns = daily_returns
     core.open_positions = open_positions
     core.sync_historical_data = sync_historical_data
