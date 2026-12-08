@@ -1,0 +1,47 @@
+# Kalshi Sortino Paper Simulation — STATUS
+
+- Last report generated: 2026-12-08T15:01:20+00:00
+- Last successful daily reset (UTC): 2026-12-08
+- Total margin markets in API catalogue: 145
+- No-expiry perpetual markets tracked: 145
+- Active, non-halted perpetual markets: 139
+- Rankable markets at last reset: 86
+- Open paper positions: 16
+- Initial paper equity (USD): 1000
+- Latest marked equity (USD): 999.7980390129
+- Cash (USD): 1000
+- Unrealized P&L (USD): -0.2019609871
+- Long exposure (USD): 499.8354839369
+- Short exposure (USD): 500.0374466771
+- Net exposure (USD): -0.2019627402
+
+## Current paper positions
+
+| Ticker | Side | Quantity | Entry price | Entry time (UTC) |
+|---|---:|---:|---:|---|
+| KXADBEPERP | short | 14.183270 | 4.4066 | 2026-12-08T15:01:20+00:00 |
+| KXBABAPERP | short | 35.923669 | 1.7398 | 2026-12-08T15:01:20+00:00 |
+| KXBACPERP | short | 67.045698 | 0.9322 | 2026-12-08T15:01:20+00:00 |
+| KXBKNGPERP | short | 20.448894 | 3.0564 | 2026-12-08T15:01:20+00:00 |
+| KXCOSTPERP | long | 2.866039 | 21.8071 | 2026-12-08T15:01:20+00:00 |
+| KXCSCOPERP | long | 27.163283 | 2.3009 | 2026-12-08T15:01:20+00:00 |
+| KXDISPERP | long | 23.460080 | 2.6641 | 2026-12-08T15:01:20+00:00 |
+| KXJPMPERP | short | 9.977172 | 6.2643 | 2026-12-08T15:01:20+00:00 |
+| KXLMTPERP | long | 5.059172 | 12.3538 | 2026-12-08T15:01:20+00:00 |
+| KXMCDPERP | long | 11.054316 | 5.6539 | 2026-12-08T15:01:20+00:00 |
+| KXMSFTPERP | short | 6.633340 | 9.4221 | 2026-12-08T15:01:20+00:00 |
+| KXNFLXPERP | short | 51.867219 | 1.2050 | 2026-12-08T15:01:20+00:00 |
+| KXNVDAPERP | short | 23.820413 | 2.6238 | 2026-12-08T15:01:20+00:00 |
+| KXPANWPERP | long | 6.628275 | 9.4293 | 2026-12-08T15:01:20+00:00 |
+| KXPGPERP | long | 17.662352 | 3.5386 | 2026-12-08T15:01:20+00:00 |
+| KXVZPERP | long | 64.036885 | 0.9760 | 2026-12-08T15:01:20+00:00 |
+
+## Data-quality warnings
+
+- None in the latest run.
+
+## Lifetime-history qualification
+
+The current public Perps API schema does not expose a per-market listing timestamp. Sortino therefore uses the earliest available daily candle and is labeled **lifetime available-history Sortino**, not a verified exact since-listing statistic. See README.
+
+Paper-only. This program does not submit orders.

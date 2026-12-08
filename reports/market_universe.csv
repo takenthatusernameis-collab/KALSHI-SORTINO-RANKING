@@ -1,0 +1,146 @@
+ticker,title,status,asset_class,expiration_utc,listing_timestamp_utc,listing_timestamp_source,first_daily_candle_utc,last_daily_candle_utc
+KXAAPLPERP,AAPL,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXAAVEPERP,0.01 AAVE,active,Crypto,,,not_exposed_by_current_schema,2026-08-29T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXABBVPERP,ABBV,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXABTPERP,ABT,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXACNPERP,ACN,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXADAPERP,1 ADA,active,Crypto,,,not_exposed_by_current_schema,2026-09-01T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXADBEPERP,ADBE,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXADIPERP,ADI,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXADPPERP,ADP,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXALUMINUMPERP,Aluminum,active,Metals,,,not_exposed_by_current_schema,2026-10-07T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXAMATPERP,AMAT,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXAMDPERP,AMD,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXAMGNPERP,AMGN,active,Equities,,,not_exposed_by_current_schema,2026-11-04T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXAMZNPERP,AMZN,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXANETPERP,ANET,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXANTPERP,ANT,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXAPHPERP,APH,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXAPPPERP,APP,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXARMPERP,ARM,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXASMLPERP,ASML,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXAUDUSDPERP,AUD/USD FX,active,FX,,,not_exposed_by_current_schema,2026-12-04T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXAVGOPERP,AVGO,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXAXPPERP,AXP,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXBABAPERP,BABA,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXBACPERP,BAC,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXBAPERP,BA,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXBCHPERP,0.01 BCH,active,Crypto,,,not_exposed_by_current_schema,2026-06-10T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXBKNGPERP,BKNG,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXBLKPERP,BLK,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXBNBPERP,0.001 BNB,active,Crypto,,,not_exposed_by_current_schema,2026-09-01T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXBRENTFUTURE,Brent Crude Oil 1M Future,active,Energy,,,not_exposed_by_current_schema,2026-11-17T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXBRKBPERP,BRK.B,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXBTCPERP,0.0001 BTC,active,Crypto,,,not_exposed_by_current_schema,2026-06-04T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXCATPERP,CAT,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXCHINAPERP,CHINA,inactive,Indices,,,not_exposed_by_current_schema,,
+KXCOPPERP,COP,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXCOPPERPERP,Copper,active,Metals,,,not_exposed_by_current_schema,2026-10-07T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXCOSTPERP,COST,active,Equities,,,not_exposed_by_current_schema,2026-11-04T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXCPERP,C,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXCRMPERP,CRM,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXCRWDPERP,CRWD,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXCSCOPERP,CSCO,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXCVXPERP,CVX,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXDELLPERP,DELL,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXDEPERP,DE,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXDHRPERP,DHR,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXDIESELFUTURE,Diesel,inactive,Energy,,,not_exposed_by_current_schema,,
+KXDISPERP,DIS,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXDOGEPERP,100 DOGE,active,Crypto,,,not_exposed_by_current_schema,2026-06-10T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXETHPERP,0.001 ETH,active,Crypto,,,not_exposed_by_current_schema,2026-06-04T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXETNPERP,ETN,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXEURCHFPERP,EUR/CHF FX,inactive,FX,,,not_exposed_by_current_schema,,
+KXEURUSDPERP,EUR/USD FX,active,FX,,,not_exposed_by_current_schema,2026-12-04T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXGBPUSDPERP,GBP/USD FX,active,FX,,,not_exposed_by_current_schema,2026-12-04T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXGEPERP,GE,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXGERMANYPERP,GERMANY,inactive,Indices,,,not_exposed_by_current_schema,,
+KXGEVPERP,GEV,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXGILDPERP,GILD,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXGOLDPERP,Gold,active,Metals,,,not_exposed_by_current_schema,2026-09-11T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXGOOGLPERP,GOOGL,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXGSPERP,GS,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXHDPERP,HD,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXHHGASFUTURE,Henry Hub Natural Gas 1M Future,active,Energy,,,not_exposed_by_current_schema,2026-11-17T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXHYPEPERP,0.1 HYPE,active,Crypto,,,not_exposed_by_current_schema,2026-06-09T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXIBMPERP,IBM,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXINTCPERP,INTC,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXISRGPERP,ISRG,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXJNJPERP,JNJ,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXJPMPERP,JPM,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXKLACPERP,KLAC,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXKOPERP,KO,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXKSHIBPERP,1K kSHIB,active,Crypto,,,not_exposed_by_current_schema,2026-06-10T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXLINKPERP,1 LINK,active,Crypto,,,not_exposed_by_current_schema,2026-06-09T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXLINPERP,LIN,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXLLYPERP,LLY,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXLMTPERP,LMT,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXLRCXPERP,LRCX,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXLTCPERP,0.1 LTC,active,Crypto,,,not_exposed_by_current_schema,2026-06-10T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXMAPERP,MA,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXMARPERP,MAR,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXMCDPERP,MCD,active,Equities,,,not_exposed_by_current_schema,2026-11-04T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXMETAPERP,META,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXMRKPERP,MRK,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXMRVLPERP,MRVL,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXMSFTPERP,MSFT,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXMSPERP,MS,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXMUPERP,MU,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXNEARPERP,1 NEAR,active,Crypto,,,not_exposed_by_current_schema,2026-06-24T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXNEEPERP,NEE,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXNEMPERP,NEM,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXNFLXPERP,NFLX,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXNVDAPERP,NVDA,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXORCLPERP,ORCL,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXPALLADIUMPERP,Palladium,active,Metals,,,not_exposed_by_current_schema,2026-09-24T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXPANWPERP,PANW,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXPEPPERP,PEP,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXPFEPERP,PFE,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXPGPERP,PG,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXPLATINUMPERP,Platinum,active,Metals,,,not_exposed_by_current_schema,2026-09-24T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXPLDPERP,PLD,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXPLTRPERP,PLTR,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXPMPERP,PM,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXQCOMPERP,QCOM,active,Equities,,,not_exposed_by_current_schema,2026-11-04T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXQQQPERP,QQQ,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXRBOBFUTURE,RBOB Gasoline,inactive,Energy,,,not_exposed_by_current_schema,,
+KXRTXPERP,RTX,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSBUXPERP,SBUX,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSCHWPERP,SCHW,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSHOPPERP,SHOP,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSILVERPERP,Silver,active,Metals,,,not_exposed_by_current_schema,2026-09-11T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSKHYPERP,SKHY,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSNDKPERP,SNDK,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSOLPERP,0.1 SOL,active,Crypto,,,not_exposed_by_current_schema,2026-06-04T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSPCXPERP,SPCX,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSPYPERP,SPY,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSTXPERP,STX,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXSUIPERP,10 SUI,active,Crypto,,,not_exposed_by_current_schema,2026-06-10T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXTJXPERP,TJX,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXTMOPERP,TMO,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXTMUSPERP,TMUS,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXTSLAPERP,TSLA,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXTSMPERP,TSM,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXTTFFUTURE,Dutch TTF Natural Gas 1M Future,inactive,Energy,,,not_exposed_by_current_schema,,
+KXTXNPERP,TXN,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXUBERPERP,UBER,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXUNHPERP,UNH,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXUNIPERP,1 UNI,active,Crypto,,,not_exposed_by_current_schema,2026-10-01T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXUNPPERP,UNP,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXUS2000PERP,US 2000,active,Indices,,,not_exposed_by_current_schema,2026-11-17T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXUS500PERP,US500,active,Indices,,,not_exposed_by_current_schema,2026-10-07T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXUSDCADPERP,USD/CAD FX,active,FX,,,not_exposed_by_current_schema,2026-12-04T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXUSDJPYPERP,USD/JPY FX,active,FX,,,not_exposed_by_current_schema,2026-12-04T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXUSTECH100PERP,US Tech 100,active,Indices,,,not_exposed_by_current_schema,2026-10-15T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXVPERP,V,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXVVVPERP,0.1 VVV,active,Crypto,,,not_exposed_by_current_schema,2026-08-29T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXVZPERP,VZ,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXWDCPERP,WDC,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXWELLPERP,WELL,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXWFCPERP,WFC,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXWLDPERP,1 WLD,active,Crypto,,,not_exposed_by_current_schema,2026-08-29T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXWMTPERP,WMT,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXWTIFUTURE,WTI Crude Oil,active,Energy,,,not_exposed_by_current_schema,2026-10-15T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXXOMPERP,XOM,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-08T05:00:00+00:00
+KXXRPPERP,1 XRP,active,Crypto,,,not_exposed_by_current_schema,2026-06-04T04:00:00+00:00,2026-12-08T05:00:00+00:00
+KXZECPERP,0.01 ZEC,active,Crypto,,,not_exposed_by_current_schema,2026-06-24T04:00:00+00:00,2026-12-08T05:00:00+00:00
