@@ -449,7 +449,8 @@ class PaperDatabase:
             str(mark) if mark is not None else None, mark_source,
             str(bid) if bid is not None else None, str(ask) if ask is not None else None,
             str(bid_size) if bid_size is not None else None,
-            str(ask_size) if ask_size is not None else None, int(market_is_open_now(market)),
+            str(ask_size) if ask_size is not None else None,
+            int(market_is_active(market) and market_is_open_now(market)),
         ))
 
     def latest_snapshot(self, ticker: str) -> sqlite3.Row | None:
@@ -600,6 +601,8 @@ def position_execution_price(market: dict[str, Any], side: str,
                              action: str) -> tuple[Decimal | None, str]:
     bid, ask, _, _ = valid_quotes(market)
     mark, source = mark_from_market(market, epoch(now_utc()))
+    if not market_is_active(market) or not market_is_open_now(market):
+        return mark, f"mark_fallback:market_not_open_or_active:{source}"
     if action == "open":
         if side == "long" and ask is not None:
             return ask, "ask"
@@ -960,7 +963,7 @@ def run_once() -> int:
         snapshot_mark_count = 0
         for market in perpetual_markets:
             ticker = str(market.get("ticker", ""))
-            if not ticker or str(market.get("status", "")).lower() != "active":
+            if not ticker:
                 continue
             mark, source = mark_from_market(market, now_ts)
             current[ticker] = {"market": market, "mark": mark, "mark_source": source}
