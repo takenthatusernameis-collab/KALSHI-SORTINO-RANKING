@@ -77,10 +77,12 @@ class SortinoTests(unittest.TestCase):
         self.assertTrue(utc_rebalance_due(due))
         self.assertTrue(utc_rebalance_due(local_due))
 
-    def test_only_no_expiry_markets_are_perpetuals(self):
-        self.assertTrue(market_is_perpetual({"ticker": "BTC-PERP"}))
-        self.assertTrue(market_is_perpetual({"expiration_ts": None}))
-        self.assertFalse(market_is_perpetual({"expiration_ts": "2036-06-01T00:00:00Z"}))
+    def test_only_no_expiry_perp_tickers_are_perpetuals(self):
+        self.assertTrue(market_is_perpetual({"ticker": "KXBTCPERP"}))
+        self.assertFalse(market_is_perpetual({"ticker": "KXWTIFUTURE"}))
+        self.assertFalse(market_is_perpetual({"ticker": "KXBRENTFUTURE"}))
+        self.assertFalse(market_is_perpetual({"ticker": "KXNEWPERP", "expiration_ts": "2036-06-01T00:00:00Z"}))
+        self.assertFalse(market_is_perpetual({"ticker": "KXNEWFUTURE", "expiration_ts": None}))
 
     def test_quote_placeholders_without_size_are_rejected(self):
         bid, ask, bid_size, ask_size = valid_quotes({
