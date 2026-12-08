@@ -4,7 +4,7 @@ A research-only, cross-sectional long/short strategy for Kalshi **no-expiry perp
 
 ## Comprehensive implementation plan and resolved scope
 
-1. **Instrument discovery:** use the dedicated Kalshi Perps margin-market catalogue, not the binary prediction/event-market API. Retain every no-expiry contract across all asset classes; exclude contracts with a scheduled expiry. Continue listing inactive/closed instruments in diagnostics, but only active, non-halted markets can enter a paper portfolio.
+1. **Instrument discovery:** use the dedicated Kalshi Perps margin-market catalogue, not the binary prediction/event-market API. Retain every true `PERP` ticker across all asset classes; exclude rolling/dated instruments in the `FUTURE` ticker class, even where the catalogue omits `expiration_ts`. Continue listing all catalogue instruments in diagnostics, but only active, non-halted `PERP` contracts can enter a paper portfolio.
 2. **History:** collect daily candlesticks from the Perps launch window (June 2026) and retain the earliest returned candle, observed history coverage, and any listing timestamp explicitly supplied by the API.
 3. **Signal:** calculate daily-equivalent price returns and a lifetime-available-history Sortino ratio, with a zero daily minimum acceptable return. Rank the strongest long and weakest short using information available at the reset.
 4. **Paper portfolio:** 1x gross notional, 50% long and 50% short, equal dollar allocation within each side, and full daily close/reopen. Apply actual settled funding events to open paper positions.
