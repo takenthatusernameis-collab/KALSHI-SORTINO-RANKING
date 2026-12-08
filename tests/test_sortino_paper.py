@@ -13,6 +13,7 @@ from sortino_paper import (
     choose_ranked,
     daily_returns,
     market_is_perpetual,
+    open_positions,
     parse_timestamp,
     sortino_ratio,
     valid_quotes,
@@ -94,6 +95,68 @@ class SortinoTests(unittest.TestCase):
 
 
 class FundingLedgerTests(unittest.TestCase):
+    def test_open_positions_requires_both_sides_and_equal_side_notional(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = PaperDatabase(Path(temp) / "paper.sqlite3")
+            db.set_cash(Decimal("1000"))
+            now_ts = int(datetime.now(timezone.utc).timestamp())
+            def market():
+                return {
+                    "status": "active",
+                    "bid": "99",
+                    "ask": "101",
+                    "bid_size_fp": "100",
+                    "ask_size_fp": "100",
+                    "minimum_quantity_fp": "0.01",
+                    "fractional_trading_enabled": True,
+                    "schedule": None,
+                    "liquidation_mark_price": {
+                        "price": "100", "ts_ms": now_ts * 1000,
+                    },
+                }
+            current = {
+                "LONG": {"market": market(), "mark": Decimal("100")},
+                "SHORT": {"market": market(), "mark": Decimal("100")},
+            }
+            opened = open_positions(
+                db, [{"ticker": "LONG"}], [{"ticker": "SHORT"}],
+                current, now_ts, "2026-12-08",
+            )
+            self.assertEqual(opened, 2)
+            positions = db.open_positions()
+            self.assertEqual({row["side"] for row in positions}, {"long", "short"})
+            exposures = {
+                row["side"]: Decimal(row["quantity"]) * Decimal(row["entry_price"])
+                for row in positions
+            }
+            self.assertAlmostEqual(float(exposures["long"]), 500.0, places=4)
+            self.assertAlmostEqual(float(exposures["short"]), 500.0, places=4)
+            db.close()
+
+    def test_one_sided_open_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = PaperDatabase(Path(temp) / "paper.sqlite3")
+            db.set_cash(Decimal("1000"))
+            now_ts = int(datetime.now(timezone.utc).timestamp())
+            market = {
+                "status": "active", "bid": "99", "ask": "101",
+                "bid_size_fp": "100", "ask_size_fp": "100",
+                "minimum_quantity_fp": "1000",
+                "fractional_trading_enabled": False, "schedule": None,
+                "liquidation_mark_price": {"price": "100", "ts_ms": now_ts * 1000},
+            }
+            current = {
+                "LONG": {"market": {**market, "minimum_quantity_fp": "1"}, "mark": Decimal("100")},
+                "SHORT": {"market": market, "mark": Decimal("100")},
+            }
+            opened = open_positions(
+                db, [{"ticker": "LONG"}], [{"ticker": "SHORT"}],
+                current, now_ts, "2026-12-08",
+            )
+            self.assertEqual(opened, 0)
+            self.assertEqual(db.open_positions(), [])
+            db.close()
+
     def test_funding_is_applied_once_with_correct_long_short_sign(self):
         with tempfile.TemporaryDirectory() as temp:
             db = PaperDatabase(Path(temp) / "paper.sqlite3")
