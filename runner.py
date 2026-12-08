@@ -118,8 +118,9 @@ _original_sync_historical_data = core.sync_historical_data
 
 
 def sync_historical_data(client, db, perpetual_markets, now_ts):
-    active_markets = [m for m in perpetual_markets if str(m.get("status", "")).lower() == "active"]
-    warnings = _original_sync_historical_data(client, db, active_markets, now_ts)
+    # Retain full daily price history for inactive perps too. New positions
+    # remain restricted to active, non-halted markets in the ranking engine.
+    warnings = _original_sync_historical_data(client, db, perpetual_markets, now_ts)
     now = datetime.fromtimestamp(now_ts, timezone.utc)
     rebalance_date = now.date().isoformat()
     # Before a daily reset, force a fresh funding read for every open leg so
