@@ -1,6 +1,14 @@
 name: Kalshi Sortino Paper Simulation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'sortino_paper.py'
+      - 'runner.py'
+      - 'requirements.txt'
+      - 'tests/**'
+      - '.github/workflows/paper-simulation.yml'
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
