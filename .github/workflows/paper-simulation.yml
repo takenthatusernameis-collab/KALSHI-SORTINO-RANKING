@@ -47,7 +47,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Capture snapshot, update paper book and export reports
-        run: python sortino_paper.py
+        run: python runner.py
 
       - name: Save SQLite paper state
         if: always() && hashFiles('state/kalshi_sortino.sqlite3') != ''
