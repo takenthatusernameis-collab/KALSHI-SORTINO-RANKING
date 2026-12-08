@@ -16,6 +16,7 @@ from sortino_paper import (
     open_positions,
     parse_timestamp,
     sortino_ratio,
+    utc_rebalance_due,
     valid_quotes,
 )
 
@@ -67,6 +68,14 @@ class SortinoTests(unittest.TestCase):
         expected = int(datetime(2026, 6, 1, tzinfo=timezone.utc).timestamp())
         self.assertEqual(parse_timestamp("2026-06-01T00:00:00Z"), expected)
         self.assertEqual(parse_timestamp(expected * 1000), expected)
+
+    def test_utc_rebalance_gate_handles_aware_datetimes(self):
+        before = datetime(2026, 12, 8, 14, 29, tzinfo=timezone.utc)
+        due = datetime(2026, 12, 8, 14, 30, tzinfo=timezone.utc)
+        local_due = datetime.fromisoformat("2026-12-08T16:30:00+02:00")
+        self.assertFalse(utc_rebalance_due(before))
+        self.assertTrue(utc_rebalance_due(due))
+        self.assertTrue(utc_rebalance_due(local_due))
 
     def test_only_no_expiry_markets_are_perpetuals(self):
         self.assertTrue(market_is_perpetual({"ticker": "BTC-PERP"}))
