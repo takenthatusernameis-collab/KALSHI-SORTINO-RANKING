@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
+# Importing runner installs the validated methodology overlays on the core.
+import runner  # noqa: F401
 from sortino_paper import (
     PaperDatabase,
     apply_new_funding,
@@ -29,21 +31,34 @@ class SortinoTests(unittest.TestCase):
     def test_sortino_is_undefined_for_empty_input(self):
         self.assertIsNone(sortino_ratio([]))
 
-    def test_daily_returns_require_consecutive_daily_bars(self):
+    def test_consecutive_daily_returns(self):
         candles = [
             {"end_period_ts": 86400, "price": {"close": "100"}},
             {"end_period_ts": 172800, "price": {"close": "110"}},
-            {"end_period_ts": 345600, "price": {"close": "121"}},
         ]
-        self.assertEqual(daily_returns(candles), [0.10])
+        self.assertAlmostEqual(daily_returns(candles)[0], 0.10)
 
-    def test_missing_daily_close_is_not_filled(self):
-        candle = {"end_period_ts": 86400, "price": {"close": None}}
-        self.assertIsNone(candle_close(candle))
+    def test_weekend_gap_is_geometrically_normalized(self):
         candles = [
             {"end_period_ts": 86400, "price": {"close": "100"}},
-            {"end_period_ts": 172800, "price": {"close": None}},
-            {"end_period_ts": 259200, "price": {"close": "110"}},
+            {"end_period_ts": 4 * 86400, "price": {"close": "133.1"}},
+        ]
+        self.assertAlmostEqual(daily_returns(candles)[0], 0.10, places=10)
+
+    def test_missing_close_is_not_filled_with_zero(self):
+        candles = [
+            {"end_period_ts": 86400, "price": {"close": "100"}},
+            {"end_period_ts": 2 * 86400, "price": {"close": None}},
+            {"end_period_ts": 3 * 86400, "price": {"close": "121"}},
+        ]
+        self.assertAlmostEqual(daily_returns(candles)[0], 0.10, places=10)
+        self.assertEqual(len(daily_returns(candles)), 1)
+        self.assertIsNone(candle_close(candles[1]))
+
+    def test_gaps_over_seven_days_are_omitted(self):
+        candles = [
+            {"end_period_ts": 86400, "price": {"close": "100"}},
+            {"end_period_ts": 10 * 86400, "price": {"close": "200"}},
         ]
         self.assertEqual(daily_returns(candles), [])
 
@@ -86,10 +101,10 @@ class FundingLedgerTests(unittest.TestCase):
             db.upsert_market({"ticker": "TEST-PERP", "status": "active"})
             event_ts = 1_800_000_000
             for side in ("long", "short"):
-                cursor = db.connection.execute("""
+                db.connection.execute("""
                     INSERT INTO positions(ticker,side,quantity,entry_price,entry_ts,rebalance_date,
                         is_open,funding_pnl,entry_source)
-                    VALUES('TEST-PERP',?,?,?, ?, '2026-12-01',1,'0','test')
+                    VALUES('TEST-PERP',?,?,?,?,'2026-12-01',1,'0','test')
                 """, (side, "1", "100", event_ts - 1))
             db.upsert_funding("TEST-PERP", [{
                 "funding_time": datetime.fromtimestamp(event_ts, timezone.utc).isoformat(),
