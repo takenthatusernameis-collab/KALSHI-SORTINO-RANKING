@@ -767,7 +767,8 @@ def utc_rebalance_due(now: datetime) -> bool:
             raise ValueError
     except ValueError as exc:
         raise ValueError("PAPER_REBALANCE_UTC_TIME must be HH:MM in UTC") from exc
-    return now.astimezone(UTC).time() >= datetime_time(hour, minute, tzinfo=UTC)
+    utc_now = now.astimezone(UTC)
+    return (utc_now.hour, utc_now.minute) >= (hour, minute)
 
 
 def perform_daily_rebalance(db: PaperDatabase, active_perpetuals: list[dict[str, Any]],
