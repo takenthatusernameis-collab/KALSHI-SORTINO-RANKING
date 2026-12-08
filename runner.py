@@ -118,7 +118,8 @@ _original_sync_historical_data = core.sync_historical_data
 
 
 def sync_historical_data(client, db, perpetual_markets, now_ts):
-    warnings = _original_sync_historical_data(client, db, perpetual_markets, now_ts)
+    active_markets = [m for m in perpetual_markets if str(m.get("status", "")).lower() == "active"]
+    warnings = _original_sync_historical_data(client, db, active_markets, now_ts)
     now = datetime.fromtimestamp(now_ts, timezone.utc)
     rebalance_date = now.date().isoformat()
     # Before a daily reset, force a fresh funding read for every open leg so
@@ -140,6 +141,7 @@ def sync_historical_data(client, db, perpetual_markets, now_ts):
 def configure():
     # Refresh the daily history several times per day; data remains idempotent.
     core.HISTORY_SYNC_SECONDS = 6 * 60 * 60
+    core.market_is_perpetual = lambda market: market.get("expiration_ts") in (None, "")
     core.daily_returns = daily_returns
     core.open_positions = open_positions
     core.sync_historical_data = sync_historical_data
