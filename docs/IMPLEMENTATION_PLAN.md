@@ -17,8 +17,8 @@
 | Concern | Decision |
 |---|---|
 | Exchange data surface | Kalshi Perps REST API under /margin; no event-market endpoints |
-| Universe | Every no-expiry contract, any asset class |
-| Exclusion | Non-null expiration_ts; active status and no halt required for new positions |
+| Universe | Every no-expiry `PERP` ticker, any asset class |
+| Exclusion | `FUTURE` ticker class or non-null expiration_ts; active status and no halt required for new positions |
 | History floor | 2026-06-01 UTC, the start of the documented June 2026 Perps launch month |
 | Listing-time semantics | Use the earliest returned daily candle; do not mislabel it as a verified listing timestamp |
 | Return frequency | 1-day candlesticks; multi-day close gaps up to 7 days converted to geometric daily-equivalent returns |
@@ -50,7 +50,7 @@
 - Repository visibility is public and the code lives on main.
 - Unit tests pass before the scheduled simulation runs.
 - The API catalogue is fetched without pagination and all no-expiry instruments appear in the universe report.
-- No-expiry classification and finite-expiry exclusion are covered by tests.
+- `PERP` versus `FUTURE` classification and finite-expiry exclusion are covered by tests.
 - At each daily reset the stored rankings cover every rankable active/no-halt market; selected side labels match the high/low tails.
 - An incomplete or one-sided book is not accepted.
 - Funding sign and exactly-once processing are tested.
