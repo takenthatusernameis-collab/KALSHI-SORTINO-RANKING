@@ -124,13 +124,10 @@ def mark_from_market(market: dict[str, Any], at_ts: int) -> tuple[Decimal | None
 
 
 def market_is_perpetual(market: dict[str, Any]) -> bool:
-    # The Perps catalogue can contain instruments with a scheduled expiry.
-    # A missing/null expiration is a no-expiry contract; malformed values are
-    # excluded rather than silently treated as a perpetual.
-    raw = market.get("expiration_ts")
-    if raw is None or raw == "":
-        return True
-    return parse_timestamp(raw) is not None and False
+    # The margin catalogue also includes rolling/dated futures whose response
+    # may omit expiration_ts. Require the PERP ticker class as well as no expiry.
+    ticker = str(market.get("ticker", "")).upper()
+    return ticker.endswith("PERP") and market.get("expiration_ts") in (None, "")
 
 
 def market_is_active(market: dict[str, Any]) -> bool:
@@ -836,24 +833,51 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
 
     ranking_rows = con.execute("""
         SELECT rebalance_date,ticker,sortino,observations,rank,selected_side,history_start_ts
-        FROM rankings ORDER BY rebalance_date DESC,rank ASC
-    """)
+        FROM rankings WHERE ticker LIKE '%PERP'
+        ORDER BY rebalance_date DESC,sortino DESC,ticker ASC
+    """).fetchall()
+    ranking_export = []
+    previous_date = None
+    rank_number = 0
+    for r in ranking_rows:
+        if r["rebalance_date"] != previous_date:
+            previous_date = r["rebalance_date"]
+            rank_number = 0
+        rank_number += 1
+        ranking_export.append([
+            r["rebalance_date"],r["ticker"],f'{r["sortino"]:.12g}',r["observations"],
+            rank_number,r["selected_side"],iso_utc(r["history_start_ts"])
+        ])
     export_csv(REPORTS_DIR / "daily_rankings.csv",
         ["rebalance_date_utc","ticker","lifetime_available_history_sortino",
          "daily_return_observations","rank","selected_side","history_start_utc"],
-        ([r["rebalance_date"],r["ticker"],f'{r["sortino"]:.12g}',r["observations"],
-          r["rank"],r["selected_side"],iso_utc(r["history_start_ts"])] for r in ranking_rows))
+        ranking_export)
 
     market_rows = con.execute("""
         SELECT ticker,title,status,asset_class,expiration_ts,listing_ts,listing_ts_source,
-               first_candle_ts,last_candle_ts FROM markets ORDER BY ticker
-    """)
+               first_candle_ts,last_candle_ts,market_json FROM markets ORDER BY ticker
+    """).fetchall()
+    market_export = []
+    for r in market_rows:
+        raw_market = json.loads(r["market_json"])
+        is_perp = market_is_perpetual(raw_market)
+        if is_perp:
+            exclusion = ""
+        elif not str(r["ticker"]).upper().endswith("PERP"):
+            exclusion = "non_perpetual_futures_ticker_class"
+        else:
+            exclusion = "scheduled_expiry"
+        market_export.append([
+            r["ticker"],r["title"],r["status"],r["asset_class"],
+            iso_utc(r["expiration_ts"]),iso_utc(r["listing_ts"]),r["listing_ts_source"],
+            iso_utc(r["first_candle_ts"]),iso_utc(r["last_candle_ts"]),
+            int(is_perp),exclusion
+        ])
     export_csv(REPORTS_DIR / "market_universe.csv",
         ["ticker","title","status","asset_class","expiration_utc","listing_timestamp_utc",
-         "listing_timestamp_source","first_daily_candle_utc","last_daily_candle_utc"],
-        ([r["ticker"],r["title"],r["status"],r["asset_class"],iso_utc(r["expiration_ts"]),
-          iso_utc(r["listing_ts"]),r["listing_ts_source"],iso_utc(r["first_candle_ts"]),
-          iso_utc(r["last_candle_ts"])] for r in market_rows))
+         "listing_timestamp_source","first_daily_candle_utc","last_daily_candle_utc",
+         "is_perpetual_contract","exclusion_reason"],
+        market_export)
 
     previous_day = datetime.fromtimestamp(now_ts, UTC).date() - timedelta(days=1)
     day_start = epoch(datetime.combine(previous_day, datetime_time.min, tzinfo=UTC))
@@ -880,9 +904,10 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
         f"- Last report generated: {iso_utc(now_ts)}",
         f"- Last successful daily reset (UTC): {db.get_meta('last_rebalance_date','not yet completed')}",
         f"- Total margin markets in API catalogue: {catalogue_count}",
-        f"- No-expiry perpetual markets tracked: {perpetual_count}",
-        f"- Active, non-halted perpetual markets: {active_count}",
-        f"- Rankable markets at last reset: {db.get_meta('last_ranked_count','n/a')}",
+        f"- True no-expiry PERP contracts tracked: {perpetual_count}",
+        f"- Non-perpetual futures excluded from ranking: {catalogue_count - perpetual_count}",
+        f"- Active, non-halted PERP contracts: {active_count}",
+        f"- Rankable PERP markets at last reset: {sum(1 for r in ranking_rows if r['rebalance_date'] == db.get_meta('last_rebalance_date'))}",
         f"- Open paper positions: {len(positions)}",
         f"- Initial paper equity (USD): {db.get_meta('initial_equity_usd',str(INITIAL_EQUITY))}",
     ]
@@ -974,7 +999,8 @@ def run_once() -> int:
             db.get_meta("last_ranked_count", "n/a"), len(db.open_positions()),
             equity["equity"], funding_count, status,
         )
-        if did_rebalance:
+        export_on_push = os.getenv("EXPORT_REPORTS_ON_PUSH", "").lower() == "true"
+        if did_rebalance or export_on_push:
             export_reports(
                 db, now_ts, len(all_markets), len(perpetual_markets),
                 len(active_perpetuals), warnings,
