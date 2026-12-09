@@ -970,8 +970,6 @@ def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
         f"- Minimum aligned observations for risk sizing: {MIN_COMMON_OBSERVATIONS}; maximum leverage: {MAX_LEVERAGE:.1f}x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.",
         "- The risk match is a historical estimate, not a guarantee of future realized risk. Each path maintains independent cash, positions, funding and P&L.",
         "",
-        "![Equal exposure and inverse-volatility risk-matched equity curves](equity_curve.svg)",
-        "",
         "### Inverse-volatility risk-matched equity path",
         "",
         "![Inverse-volatility risk-matched equity curve](inverse_volatility_equity_curve.svg)",

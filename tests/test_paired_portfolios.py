@@ -236,6 +236,7 @@ class InverseVolatilityPortfolioTests(unittest.TestCase):
             self.assertIn("inverse_volatility_equity_curve.svg", status_text)
             self.assertIn("inverse_volatility_drawdown_curve.svg", status_text)
             self.assertEqual(status_text.count("## Parallel portfolio comparison"), 1)
+            self.assertEqual(status_text.count("](equity_curve.svg)"), 1)
             # Re-exporting replaces the generated tail instead of duplicating it.
             paired.export_reports(db, ts)
             status_text = (report_dir / "STATUS.md").read_text(encoding="utf-8")
