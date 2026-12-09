@@ -1,33 +1,33 @@
-timestamp_utc,event,ticker,side,quantity,price_usd,notional_usd,pnl_usd,position_id,note
-2026-12-08T15:01:20+00:00,OPEN,KXDISPERP,long,23.460080,2.6641,62.4999991280,0,1,ask
-2026-12-08T15:01:20+00:00,OPEN,KXPANWPERP,long,6.628275,9.4293,62.4999934575,0,2,ask
-2026-12-08T15:01:20+00:00,OPEN,KXPGPERP,long,17.662352,3.5386,62.4999987872,0,3,ask
-2026-12-08T15:01:20+00:00,OPEN,KXVZPERP,long,64.036885,0.9760,62.4999997600,0,4,ask
-2026-12-08T15:01:20+00:00,OPEN,KXCOSTPERP,long,2.866039,21.8071,62.4999990769,0,5,ask
-2026-12-08T15:01:20+00:00,OPEN,KXMCDPERP,long,11.054316,5.6539,62.4999972324,0,6,ask
-2026-12-08T15:01:20+00:00,OPEN,KXLMTPERP,long,5.059172,12.3538,62.4999990536,0,7,ask
-2026-12-08T15:01:20+00:00,OPEN,KXCSCOPERP,long,27.163283,2.3009,62.4999978547,0,8,ask
-2026-12-08T15:01:20+00:00,OPEN,KXMSFTPERP,short,6.633340,9.4221,62.4999928140,0,9,bid
-2026-12-08T15:01:20+00:00,OPEN,KXBKNGPERP,short,20.448894,3.0564,62.4999996216,0,10,bid
-2026-12-08T15:01:20+00:00,OPEN,KXADBEPERP,short,14.183270,4.4066,62.4999975820,0,11,bid
-2026-12-08T15:01:20+00:00,OPEN,KXBABAPERP,short,35.923669,1.7398,62.4999993262,0,12,bid
-2026-12-08T15:01:20+00:00,OPEN,KXNFLXPERP,short,51.867219,1.2050,62.4999988950,0,13,bid
-2026-12-08T15:01:20+00:00,OPEN,KXNVDAPERP,short,23.820413,2.6238,62.4999996294,0,14,bid
-2026-12-08T15:01:20+00:00,OPEN,KXBACPERP,short,67.045698,0.9322,62.4999996756,0,15,bid
-2026-12-08T15:01:20+00:00,OPEN,KXJPMPERP,short,9.977172,6.2643,62.4999985596,0,16,bid
-2026-12-08T21:00:00+00:00,FUNDING,KXADBEPERP,short,14.183270,4.4119,62.5751689130,0E-10,11,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXBABAPERP,short,35.923669,1.7390,62.4712603910,0.00088065470072302142810530,12,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXBACPERP,short,67.045698,0.9302,62.3659082796,0E-10,15,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXBKNGPERP,short,20.448894,3.0257,61.8722185758,-0.00706627057844318320588614,10,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXCOSTPERP,long,2.866039,21.7156,62.2377565084,-0E-10,5,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXCSCOPERP,long,27.163283,2.3400,63.5620822200,-0.00076378329898299458265600,8,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXDISPERP,long,23.460080,2.6615,62.4390029200,-0E-10,1,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXJPMPERP,short,9.977172,6.2294,62.1517952568,0E-10,16,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXLMTPERP,long,5.059172,12.4649,63.0620730628,-0.00280982753234010352766752,7,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXMCDPERP,long,11.054316,5.6709,62.6879206044,-0.0016404161535079246364436,6,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXMSFTPERP,short,6.633340,9.5471,63.3291603140,0.00149775842260872654836940,9,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXNFLXPERP,short,51.867219,1.1893,61.6856835567,0.00425491642378206384938832,13,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXNVDAPERP,short,23.820413,2.5971,61.8639946023,0.00785696456350529416868208,14,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXPANWPERP,long,6.628275,9.4182,62.4264196050,-0E-10,2,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXPGPERP,long,17.662352,3.5427,62.5724144304,-0E-10,3,Settled Kalshi funding; positive funding is paid by longs and received by shorts
-2026-12-08T21:00:00+00:00,FUNDING,KXVZPERP,long,64.036885,0.9812,62.8329915620,-0E-10,4,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+timestamp_utc,strategy_path,event,ticker,side,quantity,price_usd,notional_usd,pnl_usd,position_id,note
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXDISPERP,long,23.460080,2.6641,62.4999991280,0,1,ask
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXBKNGPERP,short,20.448894,3.0564,62.4999996216,0,10,bid
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXADBEPERP,short,14.183270,4.4066,62.4999975820,0,11,bid
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXBABAPERP,short,35.923669,1.7398,62.4999993262,0,12,bid
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXNFLXPERP,short,51.867219,1.2050,62.4999988950,0,13,bid
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXNVDAPERP,short,23.820413,2.6238,62.4999996294,0,14,bid
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXBACPERP,short,67.045698,0.9322,62.4999996756,0,15,bid
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXJPMPERP,short,9.977172,6.2643,62.4999985596,0,16,bid
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXPANWPERP,long,6.628275,9.4293,62.4999934575,0,2,ask
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXPGPERP,long,17.662352,3.5386,62.4999987872,0,3,ask
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXVZPERP,long,64.036885,0.9760,62.4999997600,0,4,ask
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXCOSTPERP,long,2.866039,21.8071,62.4999990769,0,5,ask
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXMCDPERP,long,11.054316,5.6539,62.4999972324,0,6,ask
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXLMTPERP,long,5.059172,12.3538,62.4999990536,0,7,ask
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXCSCOPERP,long,27.163283,2.3009,62.4999978547,0,8,ask
+2026-12-08T15:01:20+00:00,equal_exposure,OPEN,KXMSFTPERP,short,6.633340,9.4221,62.4999928140,0,9,bid
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXDISPERP,long,23.460080,2.6615,62.4390029200,-0E-10,1,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXBKNGPERP,short,20.448894,3.0257,61.8722185758,-0.00706627057844318320588614,10,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXADBEPERP,short,14.183270,4.4119,62.5751689130,0E-10,11,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXBABAPERP,short,35.923669,1.7390,62.4712603910,0.00088065470072302142810530,12,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXNFLXPERP,short,51.867219,1.1893,61.6856835567,0.00425491642378206384938832,13,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXNVDAPERP,short,23.820413,2.5971,61.8639946023,0.00785696456350529416868208,14,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXBACPERP,short,67.045698,0.9302,62.3659082796,0E-10,15,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXJPMPERP,short,9.977172,6.2294,62.1517952568,0E-10,16,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXPANWPERP,long,6.628275,9.4182,62.4264196050,-0E-10,2,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXPGPERP,long,17.662352,3.5427,62.5724144304,-0E-10,3,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXVZPERP,long,64.036885,0.9812,62.8329915620,-0E-10,4,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXCOSTPERP,long,2.866039,21.7156,62.2377565084,-0E-10,5,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXMCDPERP,long,11.054316,5.6709,62.6879206044,-0.0016404161535079246364436,6,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXLMTPERP,long,5.059172,12.4649,63.0620730628,-0.00280982753234010352766752,7,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXCSCOPERP,long,27.163283,2.3400,63.5620822200,-0.00076378329898299458265600,8,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-08T21:00:00+00:00,equal_exposure,FUNDING,KXMSFTPERP,short,6.633340,9.5471,63.3291603140,0.00149775842260872654836940,9,Settled Kalshi funding; positive funding is paid by longs and received by shorts

@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-09T04:59:11+00:00
+- Last report generated: 2026-12-09T05:54:53+00:00
 - Last successful daily reset (UTC): 2026-12-08
 - Total margin markets in API catalogue: 145
 - True no-expiry PERP contracts tracked: 139
@@ -15,17 +15,17 @@
 - Open paper positions: 16
 - Initial paper equity (USD): 1000
 - Existing positions predate the current 62-observation / one-per-side policy; they will be flattened at the next daily reset attempt when fresh exit marks are available.
-- Latest marked equity (USD): 1005.34456799
-- Total return since initial capital: +0.5345%
+- Latest marked equity (USD): 1004.45644802
+- Total return since initial capital: +0.4456%
 - Cash (USD): 1000.00221000
-- Unrealized P&L (USD): +5.34235799
-- Long exposure (USD): 500.54804968
-- Short exposure (USD): 495.20569344
-- Net exposure (USD): +5.34235624
-- Maximum observed drawdown: -0.0663%
-- Equity observations: 16
+- Unrealized P&L (USD): +4.45423802
+- Long exposure (USD): 500.03652702
+- Short exposure (USD): 495.58229076
+- Net exposure (USD): +4.45423627
+- Maximum observed drawdown: -0.0973%
+- Equity observations: 17
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-09T04:59:11+00:00
+- Latest equity mark: 2026-12-09T05:54:53+00:00
 
 ## Equity curve
 
@@ -68,3 +68,31 @@
 The current public Perps API schema does not expose a per-market listing timestamp. Sortino therefore uses the earliest available daily candle and is labeled **lifetime available-history Sortino**, not a verified exact since-listing statistic. See README.
 
 Paper-only. This program does not submit orders.
+
+## Parallel portfolio comparison
+
+Both paths use the same daily Sortino-selected long and short contracts and the same five-minute market snapshots.
+
+| Path | Latest equity (USD) | Return since path start | Open positions |
+|---|---:|---:|---:|
+| Equal exposure (50% long / 50% short) | 1004.456448 | +0.4456% | 16 |
+| Inverse volatility, risk-matched | 1000.000000 | +0.0000% | 0 |
+
+- Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
+- Last equal-exposure decision: 2026-12-08; status: daily_decision_skipped_non_schedule_event:push.
+- Last inverse-volatility decision: not yet completed; status: not recorded.
+- Inverse-volatility sizing: leg weights proportional to 1 / realized daily volatility; risk multiplier matches the equal-exposure pair's estimated daily volatility over the latest up to 62 aligned returns.
+- Minimum aligned observations for risk sizing: 30; maximum leverage: 5.0x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.
+- The risk match is a historical estimate, not a guarantee of future realized risk. Each path maintains independent cash, positions, funding and P&L.
+
+![Equal exposure and inverse-volatility risk-matched equity curves](equity_curve.svg)
+
+[Combined event ledger: both equity curves, opens, closes and funding events](portfolio_ledger.csv)
+
+[Combined trade history](trade_history.csv) · [Inverse-volatility sizing diagnostics](inverse_volatility_allocations.csv)
+
+### Inverse-volatility path positions
+
+| Ticker | Side | Quantity | Entry price | Target notional (USD) | Leverage |
+|---|---:|---:|---:|---:|---:|
+| — | — | — | — | — | — |
