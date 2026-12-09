@@ -53,6 +53,7 @@ Accordingly, the implemented signal is correctly labeled **lifetime available-hi
 - **Funding:** actual settled funding events are applied once per open-position/funding-event pair, independently for each path. Positive funding means longs pay shorts.
 - **Fees:** no unverified fee schedule is invented; simulated exchange fees are zero by default and must be configured from a verified applicable schedule before interpreting results as net-of-fee performance.
 - **Paper capital:** each path starts with the configured initial equity (USD 1,000 by default). The inverse-volatility path begins when this paired implementation is activated; its chart does not fabricate earlier performance.
+- **Comparison start:** the equal-exposure chart retains the preceding eight-per-side strategy history for audit. It is not a one-pair backtest before the first successful reset under the 62-return / one-per-side rules. Use that successful reset as the head-to-head comparison start. The inverse-volatility path starts with its own initial equity at activation, without fabricated earlier history.
 
 ## Data quality and operational safety
 
