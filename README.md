@@ -1,4 +1,4 @@
-# Kalshi Perpetuals Lifetime Sortino — Live Paper Simulation
+# Kalshi Perpetuals Rolling 63-Return Sortino — Live Paper Simulation
 
 A research-only, cross-sectional long/short strategy for Kalshi **no-expiry perpetual markets**. This repository does not submit orders, authenticate to a trading account, or move money.
 
@@ -6,7 +6,7 @@ A research-only, cross-sectional long/short strategy for Kalshi **no-expiry perp
 
 1. **Instrument discovery:** use the dedicated Kalshi Perps margin-market catalogue, not the binary prediction/event-market API. Retain every true `PERP` ticker across all asset classes; exclude rolling/dated instruments in the `FUTURE` ticker class, even where the catalogue omits `expiration_ts`. Continue listing all catalogue instruments in diagnostics, but only active, non-halted `PERP` contracts can enter a paper portfolio.
 2. **History:** collect daily candlesticks from the Perps launch window (June 2026) and retain the earliest returned candle, observed history coverage, and any listing timestamp explicitly supplied by the API.
-3. **Signal:** calculate daily-equivalent price returns and a cumulative lifetime-available-history Sortino ratio, with a zero daily minimum acceptable return. Require at least 62 valid daily-equivalent return observations before an asset can be ranked; then use its entire available valid history, not a 62-day rolling window.
+3. **Signal:** calculate daily-equivalent price returns and a rolling Sortino ratio using only the latest 63 valid daily-equivalent return observations, with a zero daily minimum acceptable return. Require all 63 valid observations before an asset can be ranked; returns older than the latest 63 observations do not affect its score.
 4. **Paper portfolio:** select exactly one highest-Sortino long and one lowest-Sortino short from the eligible, currently tradable universe. Maintain 1x gross notional, 50% long and 50% short, and full daily close/reopen. Apply actual settled funding events to open paper positions.
 5. **Operations and audit:** collect five-minute snapshots; persist holdings, marks, funding, trades, rankings and equity; run deterministic unit tests; export daily human-readable reports and a compressed five-minute snapshot ledger.
 
@@ -26,24 +26,24 @@ The market catalogue is non-paginated. The workflow refreshes it at every five-m
 ## Sortino and ranking rules
 
 - **Return series:** completed daily candlestick trade closes. Missing/no-trade closes are not converted to zero and are not forward-filled. When consecutive valid daily closes are separated by a weekend/holiday closure, the close-to-close return is converted to a geometric per-calendar-day equivalent. Gaps longer than seven days are excluded as possible data discontinuities.
-- **Sortino:** arithmetic mean daily return above a 0% daily minimum acceptable return divided by downside deviation. Downside deviation is `sqrt(mean(min(daily_return, 0)^2))` across the full return sample.
+- **Sortino:** arithmetic mean daily-equivalent return above a 0% daily minimum acceptable return divided by downside deviation. Downside deviation is `sqrt(mean(min(daily_return, 0)^2))`, calculated over exactly the latest 63 valid daily-equivalent return observations.
 - A zero downside denominator is undefined and is not promoted to an artificial infinite score.
-- At least **62 valid daily-equivalent return observations** are required before a market can enter the Sortino ranking. Since the first valid daily close creates no return, this normally requires at least 63 usable daily closes. This is a history-sufficiency gate, not a symbol/asset-class restriction: newer contracts remain in the tracked universe and their observation counts are reported until they qualify.
-- Once qualified, each market's Sortino uses its **entire available valid history**. The 62-observation requirement is not a rolling-window length. Daily-equivalent returns across valid gaps up to seven days remain supported; missing closes are never fabricated.
+- At least **63 valid daily-equivalent return observations** are required before a market can enter the Sortino ranking. Since the first valid daily close creates no return, this normally requires at least 64 usable daily closes. This is a history-sufficiency gate, not a symbol/asset-class restriction: newer contracts remain in the tracked universe and their observation counts are reported until they qualify.
+- Once qualified, each market's Sortino uses **only its latest 63 valid daily-equivalent return observations**. Older returns are excluded from the current score. This is an observation-based rolling window, not a strict 63-calendar-date cutoff: when a weekend or holiday closure separates valid closes, the return is geometrically normalized to a daily-equivalent observation, and 63 observations may therefore span more than 63 calendar dates. Missing closes are never fabricated; gaps over seven days remain excluded.
 - At every daily reset, rank all eligible, currently tradable markets. Select exactly the single highest-ranked market long and the single lowest-ranked market short. If fewer than two suitable markets are available, do not open a one-sided portfolio. The existing book is flattened at reset when fresh exit marks are available; the engine retries on later five-minute runs until a valid pair can be opened.
-- No separate minimum-negative-return count is imposed by this strategy version; the explicit eligibility rule is 62 valid total daily-equivalent returns.
+- No separate minimum-negative-return count is imposed by this strategy version; the explicit eligibility rule is 63 valid daily-equivalent return observations.
 - Only completed candle data returned by the exchange at decision time is used. A market that is closed at the reset is not opened merely to satisfy the rank.
 
-### Critical lifetime-history qualification
+### History-coverage qualification
 
 The current public Perps market schema does **not** publish a per-market creation/listing timestamp. It exposes the ticker, status, expiry, mark/quote fields and other market metadata, but not a verified listing instant. Kalshi's product documentation says Perps began trading in June 2026, so collection begins on June 1, 2026 and records each instrument's earliest returned candle.
 
-Accordingly, the implemented signal is correctly labeled **lifetime available-history Sortino**. It is not claimed to be an exact since-listing statistic unless a documented per-market listing timestamp becomes available. The first returned candle is not silently treated as a verified listing timestamp. This limitation is stored in the coverage metadata and visible in the report.
+The missing listing timestamp affects how much total history coverage can be verified, but it does not change the rolling signal definition: the Sortino score uses only the latest 63 valid daily-equivalent returns. The first returned candle is not silently treated as a verified listing timestamp.
 
 ## Paper portfolio and execution assumptions
 
 - **Daily decision:** use the first successful scheduled five-minute snapshot at or after 05:00 UTC each day. The repository cron runs at minutes 02, 07, 12, etc., so the normal first eligible snapshot is 05:02 UTC. Push and manual-dispatch runs collect marks and refresh reports but do not trigger the daily decision. GitHub scheduling remains best-effort, not a hard real-time guarantee.
-- **Shared selection:** both paths use the same cumulative available-history Sortino ranking and exactly the same highest-ranked long and lowest-ranked short, subject to the 62-return eligibility gate and current tradability.
+- **Shared selection:** both paths use the same rolling 63-return Sortino ranking and exactly the same highest-ranked long and lowest-ranked short, subject to the 63-return eligibility gate and current tradability.
 - **Equal-exposure path:** allocate 50% of marked equity to the long and 50% to the short, for 1.0x gross notional.
 - **Inverse-volatility path:** allocate the two legs in proportion to their inverse realized daily volatility, using the latest up to 62 aligned daily-equivalent return observations. Require at least 30 common observations for the pair-risk estimate.
 - **Risk matching:** calculate the historical daily volatility of the 50/50 equal-exposure long-minus-short pair and of the inverse-volatility weighted pair over the same aligned observations. Scale the inverse-volatility path's gross notional by the ratio of those volatilities. Cap the multiplier at 5.0x; when the cap binds, the report flags that exact target-risk matching was not achieved. This is a historical estimate, not a guarantee of future realized risk.
@@ -78,7 +78,7 @@ python -m unittest discover -s tests -v
 | Variable | Default | Meaning |
 |---|---:|---|
 | `PAPER_INITIAL_EQUITY_USD` | `1000` | Initial simulated equity in USD |
-| `PAPER_MIN_HISTORY_RETURNS` | `62` | Minimum daily-equivalent return observations; ranking uses the full available history |
+| Sortino lookback | `63` observations | Fixed number of latest valid daily-equivalent returns used to calculate each ranking score |
 | `PAPER_DAILY_CLOSE_UTC_TIME` | `05:00` | Daily decision cutoff; execute on the first scheduled five-minute snapshot at or after this UTC time |
 | `PAPER_DB_PATH` | `state/kalshi_sortino.sqlite3` | Local SQLite state path |
 | `KALSHI_API_BASE` | Production Perps API | API base override for compatible environments |
@@ -104,8 +104,8 @@ Created or refreshed under `reports/` on every successful five-minute workflow r
 - `inverse_volatility_drawdown_curve.svg` — the inverse-volatility path's own drawdown from initial capital and its running high-water mark.
 - `equity_curve.csv` — timestamped NAV history for both paths, with one mark per successful workflow invocation (five-minute target schedule).
 - `trade_history.csv` — opens, closes and funding cash flows for both paths.
-- `daily_rankings.csv` — eligible tickers only, cumulative Sortino, full observation count, rank and selected side (one long and one short).
-- `market_universe.csv` — tracked markets, expiry/status, observed daily-equivalent return count and whether each perpetual passes the 62-observation history gate.
+- `daily_rankings.csv` — Sortino score, score sample size, available-history observation count, ranking policy, rank and selected side. Historical rows are labeled with the policy that generated them.
+- `market_universe.csv` — tracked markets, expiry/status, observed daily-equivalent return count and whether each perpetual passes the 63-observation history gate.
 - `portfolio_ledger.csv` — one timestamp-ordered file containing both paths' equity observations and all opens, closes and funding events.
 - `inverse_volatility_allocations.csv` — inverse-volatility weights, volatility estimates, leverage and leverage-cap diagnostics.
 - `snapshots_YYYY-MM-DD.csv.gz` — compressed five-minute snapshot history for the previous completed UTC day.

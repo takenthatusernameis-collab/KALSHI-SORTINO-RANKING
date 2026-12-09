@@ -120,7 +120,7 @@ class SortinoTests(unittest.TestCase):
         self.assertEqual(longs, [])
         self.assertEqual(shorts, [])
 
-    def test_62_return_observation_gate_and_full_history_sample(self):
+    def test_63_return_gate_and_rolling_63_observation_sample(self):
         with tempfile.TemporaryDirectory() as temp:
             db = PaperDatabase(Path(temp) / "history.sqlite3")
             start_ts = 1_790_000_000
@@ -139,22 +139,70 @@ class SortinoTests(unittest.TestCase):
                 return rows
 
             for ticker, return_count in (
-                ("NEW61PERP", 61),
                 ("NEW62PERP", 62),
+                ("NEW63PERP", 63),
                 ("MATURE80PERP", 80),
             ):
                 db.upsert_market({"ticker": ticker, "status": "active"})
                 db.upsert_candles(ticker, candles_for(return_count), cutoff_ts)
 
             ranked = build_rankings(db, [
-                {"ticker": "NEW61PERP"},
                 {"ticker": "NEW62PERP"},
+                {"ticker": "NEW63PERP"},
                 {"ticker": "MATURE80PERP"},
             ], cutoff_ts)
-            observations = {item["ticker"]: item["observations"] for item in ranked}
-            self.assertNotIn("NEW61PERP", observations)
-            self.assertEqual(observations["NEW62PERP"], 62)
-            self.assertEqual(observations["MATURE80PERP"], 80)
+            by_ticker = {item["ticker"]: item for item in ranked}
+            self.assertNotIn("NEW62PERP", by_ticker)
+            self.assertEqual(by_ticker["NEW63PERP"]["observations"], 63)
+            self.assertEqual(by_ticker["NEW63PERP"]["available_observations"], 63)
+            self.assertEqual(by_ticker["MATURE80PERP"]["observations"], 63)
+            self.assertEqual(by_ticker["MATURE80PERP"]["available_observations"], 80)
+            db.close()
+
+    def test_rolling_sortino_ignores_returns_older_than_latest_63(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = PaperDatabase(Path(temp) / "rolling.sqlite3")
+            start_ts = 1_790_000_000
+            cutoff_ts = start_ts + 100 * 86400
+            common_window = [
+                0.012 if index % 4 else -0.006
+                for index in range(63)
+            ]
+
+            def candles_for(returns):
+                price = Decimal("100")
+                rows = [{
+                    "end_period_ts": start_ts,
+                    "price": {"close": str(price)},
+                }]
+                for index, value in enumerate(returns, 1):
+                    price *= Decimal(str(1.0 + value))
+                    rows.append({
+                        "end_period_ts": start_ts + index * 86400,
+                        "price": {"close": str(price)},
+                    })
+                return rows
+
+            histories = {
+                "OLD_WINNER_PERP": [0.20] * 17 + common_window,
+                "OLD_LOSER_PERP": [-0.10] * 17 + common_window,
+            }
+            for ticker, returns in histories.items():
+                db.upsert_market({"ticker": ticker, "status": "active"})
+                db.upsert_candles(ticker, candles_for(returns), cutoff_ts)
+
+            ranked = build_rankings(db, [
+                {"ticker": "OLD_WINNER_PERP"},
+                {"ticker": "OLD_LOSER_PERP"},
+            ], cutoff_ts)
+            by_ticker = {item["ticker"]: item for item in ranked}
+            self.assertEqual(by_ticker["OLD_WINNER_PERP"]["observations"], 63)
+            self.assertEqual(by_ticker["OLD_LOSER_PERP"]["observations"], 63)
+            self.assertAlmostEqual(
+                by_ticker["OLD_WINNER_PERP"]["sortino"],
+                by_ticker["OLD_LOSER_PERP"]["sortino"],
+                places=10,
+            )
             db.close()
 
 

@@ -25,10 +25,11 @@ SNAPSHOT_SECONDS = 300
 FUNDING_SYNC_SECONDS = 6 * 60 * 60
 HISTORY_SYNC_SECONDS = 20 * 60 * 60
 MARK_MAX_AGE_SECONDS = 20 * 60
-MIN_HISTORY_RETURNS = int(os.getenv("PAPER_MIN_HISTORY_RETURNS", "62"))
+SORTINO_LOOKBACK_RETURNS = 63
+MIN_HISTORY_RETURNS = SORTINO_LOOKBACK_RETURNS
 POSITIONS_PER_SIDE = 1
 PORTFOLIO_POLICY = (
-    "cumulative available-history Sortino; at least 62 valid daily-equivalent returns; "
+    "rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; "
     "one long and one short"
 )
 INITIAL_EQUITY = Decimal(os.getenv("PAPER_INITIAL_EQUITY_USD", "1000"))
@@ -313,6 +314,18 @@ class PaperDatabase:
             net_exposure TEXT NOT NULL
         );
         """)
+        ranking_columns = {
+            row["name"] for row in self.connection.execute("PRAGMA table_info(rankings)")
+        }
+        if "policy" not in ranking_columns:
+            self.connection.execute(
+                "ALTER TABLE rankings ADD COLUMN policy TEXT NOT NULL "
+                "DEFAULT 'legacy_cumulative_available_history'"
+            )
+        if "available_observations" not in ranking_columns:
+            self.connection.execute(
+                "ALTER TABLE rankings ADD COLUMN available_observations INTEGER NOT NULL DEFAULT 0"
+            )
         self.connection.commit()
 
     def close(self) -> None:
@@ -524,11 +537,14 @@ class PaperDatabase:
             ticker = item["ticker"]
             side = "long" if ticker in long_tickers else "short" if ticker in short_tickers else "not_selected"
             self.connection.execute("""
-                INSERT INTO rankings(rebalance_date,ticker,sortino,observations,rank,selected_side,history_start_ts)
-                VALUES(?,?,?,?,?,?,?)
+                INSERT INTO rankings(
+                    rebalance_date,ticker,sortino,observations,rank,selected_side,
+                    history_start_ts,policy,available_observations
+                ) VALUES(?,?,?,?,?,?,?,?,?)
             """, (
                 rebalance_date, ticker, item["sortino"], item["observations"], rank, side,
-                item.get("history_start_ts"),
+                item.get("history_start_ts"), item.get("policy", PORTFOLIO_POLICY),
+                item.get("available_observations", item["observations"]),
             ))
 
 
@@ -750,15 +766,21 @@ def build_rankings(db: PaperDatabase, active_perpetuals: list[dict[str, Any]],
         ticker = str(market.get("ticker", ""))
         if not ticker:
             continue
-        returns = daily_returns(db.candles(ticker), cutoff_ts)
-        if len(returns) < MIN_HISTORY_RETURNS:
+        available_returns = daily_returns(db.candles(ticker), cutoff_ts)
+        available_observations = len(available_returns)
+        if available_observations < MIN_HISTORY_RETURNS:
             continue
-        score = sortino_ratio(returns, mar=0.0)
+        sample_returns = available_returns[-SORTINO_LOOKBACK_RETURNS:]
+        score = sortino_ratio(sample_returns, mar=0.0)
         if score is None or not math.isfinite(score):
             continue
         row = db.market_row(ticker)
         ranked.append({
-            "ticker": ticker, "sortino": score, "observations": len(returns),
+            "ticker": ticker,
+            "sortino": score,
+            "observations": len(sample_returns),
+            "available_observations": available_observations,
+            "policy": PORTFOLIO_POLICY,
             "history_start_ts": row["first_candle_ts"] if row else None,
         })
     ranked.sort(key=lambda item: (-item["sortino"], item["ticker"]))
@@ -1014,7 +1036,8 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
           r["notional"],r["pnl"],r["position_id"],r["note"]] for r in trade_rows))
 
     ranking_rows = con.execute("""
-        SELECT rebalance_date,ticker,sortino,observations,rank,selected_side,history_start_ts
+        SELECT rebalance_date,ticker,sortino,observations,rank,selected_side,
+               history_start_ts,policy,available_observations
         FROM rankings WHERE ticker LIKE '%PERP'
         ORDER BY rebalance_date DESC,sortino DESC,ticker ASC
     """).fetchall()
@@ -1026,13 +1049,16 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
             previous_date = r["rebalance_date"]
             rank_number = 0
         rank_number += 1
+        available_observations = int(r["available_observations"]) or int(r["observations"])
         ranking_export.append([
             r["rebalance_date"],r["ticker"],f'{r["sortino"]:.12g}',r["observations"],
-            rank_number,r["selected_side"],iso_utc(r["history_start_ts"])
+            available_observations,r["policy"],rank_number,r["selected_side"],
+            iso_utc(r["history_start_ts"])
         ])
     export_csv(REPORTS_DIR / "daily_rankings.csv",
-        ["rebalance_date_utc","ticker","lifetime_available_history_sortino",
-         "daily_return_observations","rank","selected_side","history_start_utc"],
+        ["rebalance_date_utc","ticker","sortino_ratio","score_sample_observations",
+         "available_daily_equivalent_return_observations","ranking_policy",
+         "rank","selected_side","first_available_candle_utc"],
         ranking_export)
 
     market_rows = con.execute("""
@@ -1106,17 +1132,18 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
         f"- Non-perpetual futures excluded from ranking: {catalogue_count - perpetual_count}",
         f"- Active, non-halted PERP contracts: {active_count}",
         f"- PERP contracts passing the Sortino history gate: {history_gate_pass_count}",
-        f"- Minimum daily-equivalent return observations: {MIN_HISTORY_RETURNS}",
+        f"- Rolling Sortino lookback: latest {SORTINO_LOOKBACK_RETURNS} valid daily-equivalent return observations",
+        f"- Minimum daily-equivalent return observations for ranking: {MIN_HISTORY_RETURNS}",
         f"- Positions selected per side: {POSITIONS_PER_SIDE}",
-        f"- Sortino sample: full available valid history (not a rolling 62-day window)",
-        f"- Policy used at last successful reset: {db.get_meta('last_rebalance_policy', 'previous policy; new policy applies at next successful reset')}",
+        f"- Current configured ranking policy (next eligible daily decision): {PORTFOLIO_POLICY}",
+        f"- Policy used at last successful reset: {db.get_meta('last_rebalance_policy', 'not yet run under a recorded policy')}",
         f"- Rankable PERP markets at last reset: {sum(1 for r in ranking_rows if r['rebalance_date'] == db.get_meta('last_rebalance_date'))}",
         f"- Open paper positions: {len(positions)}",
         f"- Initial paper equity (USD): {db.get_meta('initial_equity_usd',str(INITIAL_EQUITY))}",
     ]
     if positions and db.get_meta("last_rebalance_policy") != PORTFOLIO_POLICY:
         lines.append(
-            "- Existing positions predate the current 62-observation / one-per-side policy; "
+            "- Existing positions predate the current rolling 63-return / one-per-side policy; "
             "they will be flattened at the next daily reset attempt when fresh exit marks are available."
         )
     if latest:
@@ -1168,10 +1195,11 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
     lines += ["", "## Data-quality warnings", ""]
     lines.extend([f"- {w}" for w in warnings] or ["- None in the latest run."])
     lines += [
-        "", "## Lifetime-history qualification", "",
+        "", "## History-coverage qualification", "",
         "The current public Perps API schema does not expose a per-market listing timestamp. "
-        "Sortino therefore uses the earliest available daily candle and is labeled **lifetime "
-        "available-history Sortino**, not a verified exact since-listing statistic. See README.",
+        "The earliest returned candle is therefore a coverage boundary, not a verified listing date. "
+        "This does not extend the Sortino sample: each score uses only the latest 63 valid "
+        "daily-equivalent return observations, and older returns are excluded.",
         "", "Paper-only. This program does not submit orders.",
     ]
     (REPORTS_DIR / "STATUS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
