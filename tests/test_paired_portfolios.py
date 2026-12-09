@@ -234,15 +234,18 @@ class InverseVolatilityPortfolioTests(unittest.TestCase):
 
 
 class DailyDecisionTimingTests(unittest.TestCase):
-    def test_only_first_scheduled_five_minute_snapshot_after_cutoff_can_decide(self):
+    def test_schedule_manual_and_single_commit_trigger_gates(self):
         before = datetime(2026, 12, 9, 4, 57, tzinfo=timezone.utc)
         first_snapshot = datetime(2026, 12, 9, 5, 2, tzinfo=timezone.utc)
         late_snapshot = datetime(2026, 12, 9, 5, 7, tzinfo=timezone.utc)
         self.assertFalse(runner.scheduled_daily_decision_due(before, "schedule"))
         self.assertTrue(runner.scheduled_daily_decision_due(first_snapshot, "schedule"))
         self.assertTrue(runner.scheduled_daily_decision_due(late_snapshot, "schedule"))
+        self.assertFalse(runner.scheduled_daily_decision_due(before, "workflow_dispatch"))
+        self.assertTrue(runner.scheduled_daily_decision_due(first_snapshot, "workflow_dispatch"))
         self.assertFalse(runner.scheduled_daily_decision_due(first_snapshot, "push"))
-        self.assertFalse(runner.scheduled_daily_decision_due(first_snapshot, "workflow_dispatch"))
+        self.assertTrue(runner.scheduled_daily_decision_due(first_snapshot, "push", commit_trigger=True))
+        self.assertFalse(runner.scheduled_daily_decision_due(first_snapshot, "repository_dispatch"))
 
 
 if __name__ == "__main__":
