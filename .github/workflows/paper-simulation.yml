@@ -6,6 +6,7 @@ on:
     paths:
       - 'sortino_paper.py'
       - 'runner.py'
+      - 'paired_portfolios.py'
       - 'requirements.txt'
       - 'tests/**'
       - '.github/workflows/paper-simulation.yml'
@@ -26,6 +27,7 @@ jobs:
     timeout-minutes: 20
     env:
       EXPORT_REPORTS_ON_PUSH: ${{ github.event_name == 'push' && 'true' || 'false' }}
+      PAPER_DAILY_CLOSE_UTC_TIME: "05:00"
     steps:
       - name: Configure Git for repository object format
         run: git config --global init.defaultObjectFormat sha256
