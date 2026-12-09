@@ -84,7 +84,7 @@ The status page and chart files are refreshed on every successful five-minute wo
 
 ![Kalshi Sortino live paper drawdown](reports/drawdown_curve.svg)
 
-See [live paper status](reports/STATUS.md) and [full five-minute equity history](reports/equity_curve.csv).
+See [live paper status](reports/STATUS.md) and [full captured equity history](reports/equity_curve.csv).
 
 ## Outputs
 
@@ -93,7 +93,7 @@ Created or refreshed under `reports/` on every successful five-minute workflow r
 - `STATUS.md` — current paper NAV, return, maximum observed drawdown, exposures, positions and data-quality notes, with embedded SVG charts.
 - `equity_curve.svg` — human-readable NAV chart with initial-capital reference line and labeled start/latest values.
 - `drawdown_curve.svg` — peak-to-trough drawdown chart.
-- `equity_curve.csv` — complete timestamped five-minute marked equity history.
+- `equity_curve.csv` — complete timestamped NAV history, with one mark per successful workflow invocation (five-minute target schedule).
 - `trade_history.csv` — paper position opens/closes and funding cash flows.
 - `daily_rankings.csv` — ranked tickers, Sortino, sample size, rank and selected side.
 - `market_universe.csv` — tracked markets, expiry/status and history coverage.
