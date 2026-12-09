@@ -127,9 +127,19 @@ def sync_historical_data(client, db, perpetual_markets, now_ts):
     rebalance_date = now.date().isoformat()
     # Before a daily reset, force a fresh funding read for every open leg so
     # settlements just before the close are not missed by the 6h throttle.
-    if core.utc_rebalance_due(now) and db.get_meta("last_rebalance_date") != rebalance_date:
-        for position in db.open_positions():
+    if core.utc_rebalance_due(now) and (
+        db.get_meta("last_rebalance_date") != rebalance_date
+        or db.get_meta("inverse_last_rebalance_date") != rebalance_date
+    ):
+        # Both strategies have independent holdings but share the same funding
+        # table. Refresh every distinct open ticker before either daily reset.
+        positions = list(db.open_positions()) + list(paired.open_positions_for_path(db))
+        refreshed_tickers: set[str] = set()
+        for position in positions:
             ticker = position["ticker"]
+            if ticker in refreshed_tickers:
+                continue
+            refreshed_tickers.add(ticker)
             try:
                 rates = client.historical_funding(
                     ticker, max(core.PERPS_LAUNCH_TS, now_ts - 3 * 86400), now_ts
