@@ -214,6 +214,29 @@ def reset_daily_decision_markers(db: core.PaperDatabase, now_ts: int,
     return previous
 
 
+def apply_one_time_commit_reset(
+    db: core.PaperDatabase,
+    now_ts: int,
+    event_name: str | None,
+    commit_trigger: bool,
+    reset_requested: bool,
+    trigger_sha: str | None,
+) -> bool:
+    """Apply a reset once per marked commit SHA; duplicate workflow reruns are safe."""
+    if event_name != "push" or not commit_trigger or not reset_requested:
+        return False
+    sha = (trigger_sha or "").strip()
+    if not sha:
+        raise ValueError("A marked daily-decision commit must provide its commit SHA")
+    if db.get_meta("decision_reset_trigger_sha") == sha:
+        return False
+    reset_daily_decision_markers(db, now_ts, "one_time_marked_commit_trigger")
+    db.set_meta("decision_reset_trigger_sha", sha)
+    db.set_meta("decision_reset_trigger_processed_at", now_ts)
+    db.connection.commit()
+    return True
+
+
 def configure():
     # Daily close is a chosen UTC decision cutoff. The 5-minute cron starts at :02,
     # so its first scheduled snapshot after 05:00 UTC is normally 05:02 UTC.
@@ -271,13 +294,14 @@ def run_once() -> int:
             event_name == "push"
             and os.getenv("PAPER_COMMIT_DECISION_TRIGGER", "").lower() == "true"
         )
-        if is_marked_commit and os.getenv("PAPER_RESET_DAILY_DECISIONS", "").lower() == "true":
-            previous_markers = reset_daily_decision_markers(
-                db, now_ts, "one_time_marked_commit_trigger"
-            )
+        reset_applied = apply_one_time_commit_reset(
+            db, now_ts, event_name, is_marked_commit,
+            os.getenv("PAPER_RESET_DAILY_DECISIONS", "").lower() == "true",
+            os.getenv("PAPER_DAILY_DECISION_TRIGGER_SHA"),
+        )
+        if reset_applied:
             core.LOG.warning(
-                "Reset daily decision completion markers via one-time commit trigger: %s",
-                previous_markers,
+                "Cleared only the daily decision markers; historical paper state was preserved."
             )
         last_rebalance_date = db.get_meta("last_rebalance_date")
         decision_allowed = scheduled_daily_decision_due(now, event_name)
