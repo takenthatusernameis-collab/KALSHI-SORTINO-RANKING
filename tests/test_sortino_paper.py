@@ -77,7 +77,7 @@ class SortinoTests(unittest.TestCase):
     def test_utc_rebalance_gate_handles_aware_datetimes(self):
         before = datetime(2026, 12, 8, 4, 59, tzinfo=timezone.utc)
         due = datetime(2026, 12, 8, 5, 0, tzinfo=timezone.utc)
-        local_due = datetime.fromisoformat("2026-12-08T7:00:00+02:00")
+        local_due = datetime.fromisoformat("2026-12-08T07:00:00+02:00")
         self.assertFalse(utc_rebalance_due(before))
         self.assertTrue(utc_rebalance_due(due))
         self.assertTrue(utc_rebalance_due(local_due))
