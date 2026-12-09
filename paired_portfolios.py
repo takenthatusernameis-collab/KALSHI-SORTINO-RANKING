@@ -744,5 +744,14 @@ def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
             f"- Risk target: {latest_allocation['target_daily_volatility']:.6%} daily; estimated after leverage: {latest_allocation['estimated_daily_volatility']:.6%}.",
             f"- Leverage used: {latest_allocation['leverage_used']:.4f}x (raw {latest_allocation['raw_leverage']:.4f}x); cap hit: {'yes' if latest_allocation['leverage_capped'] else 'no'}.",
         ]
+    reset_ts = db.get_meta("decision_reset_ts")
+    if reset_ts:
+        section += [
+            "",
+            f"- Daily-decision marker reset audit: {core.iso_utc(int(reset_ts))} UTC; reason: {db.get_meta('decision_reset_reason', 'not recorded')}.",
+            f"- Previous equal-exposure completion date: {db.get_meta('decision_reset_previous_equal_exposure_date', 'not recorded')}.",
+            f"- Previous inverse-volatility completion date: {db.get_meta('decision_reset_previous_inverse_volatility_date', 'not recorded')}.",
+            f"- One-time trigger commit SHA: {db.get_meta('decision_reset_trigger_sha', 'not recorded')}.",
+        ]
     with status_path.open("a", encoding="utf-8") as handle:
         handle.write("\n".join(section) + "\n")
