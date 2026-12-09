@@ -95,3 +95,5 @@ timestamp_utc,event_type,strategy_path,ticker,side,quantity,price_usd,notional_u
 2026-12-09T06:25:37+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1000,-0.6120,999.3880,452.8032,585.4464,-132.6432,,,five_minute_snapshot
 2026-12-09T06:25:37+00:00,OPEN,inverse_volatility_risk_matched,KXVVVPERP,long,202,2.2428,453.0456,,,,,,,0,1,inverse-volatility risk-matched path; leverage=1.0409249044196902
 2026-12-09T06:25:37+00:00,OPEN,inverse_volatility_risk_matched,KXUNIPERP,short,154,3.7992,585.0768,,,,,,,0,2,inverse-volatility risk-matched path; leverage=1.0409249044196902
+2026-12-09T06:53:00+00:00,EQUITY,equal_exposure,,,,,,1003.468203583547344900041892,2.8224,1006.290603583547344900041892,500.9472,499.4748,1.4724,,,five_minute_snapshot
+2026-12-09T06:53:00+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1000,3.0834,1003.0834,453.7728,582.7206,-128.9478,,,five_minute_snapshot
