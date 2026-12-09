@@ -852,7 +852,7 @@ def render_equity_curve_svg(rows: list[sqlite3.Row], initial_equity: Decimal) ->
         '<text x="600" y="34" font-size="25" font-weight="bold" text-anchor="middle">'
         'Kalshi Sortino Paper Portfolio — Equity Curve</text>',
         '<text x="600" y="61" font-size="16" fill="#666" text-anchor="middle">'
-        'Five-minute marked NAV · lifetime Sortino selection · paper only · no live orders</text>',
+        'Workflow-run marks · five-minute target schedule · lifetime Sortino selection · paper only</text>',
     ]
     for i in range(5):
         frac = i / 4
@@ -898,7 +898,7 @@ def render_equity_curve_svg(rows: list[sqlite3.Row], initial_equity: Decimal) ->
                       f'fill="#555">{time_label}</text>')
     pieces.extend([
         f'<text x="{right:.0f}" y="475" text-anchor="end" font-size="13" fill="#777">'
-        f'{len(data):,} observations · five-minute paper marks · USD</text>',
+        f'{len(data):,} observations · one per successful workflow run · five-minute target schedule · USD</text>',
         '</g></svg>',
     ])
     return "".join(pieces)
@@ -1117,7 +1117,7 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
         "",
         "![Kalshi Sortino paper equity curve](equity_curve.svg)",
         "",
-        "[Full five-minute equity history](equity_curve.csv)",
+        "[Full captured equity history](equity_curve.csv)",
         "",
         "## Drawdown",
         "",
