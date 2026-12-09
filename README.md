@@ -42,12 +42,17 @@ Accordingly, the implemented signal is correctly labeled **lifetime available-hi
 
 ## Paper portfolio and execution assumptions
 
-- **Reset:** one full rebalance per UTC calendar date at 14:30 UTC by default (configurable via `PAPER_REBALANCE_UTC_TIME`). This provides time for daily bars to complete and, on weekdays, generally coincides with the active session for the listed stock/commodity products. The engine retries on subsequent five-minute runs if it cannot create both sides safely.
-- **Exposure:** 1.0x gross notional, no leverage. The single long position targets 50% of equity and the single short position targets 50%.
-- **Entry/exit:** longs enter at displayed ask and exit at bid; shorts enter at bid and exit at ask. Displayed sizes are checked. When a valid quote is unavailable, the current mark is used and the report labels the fallback.
-- **Funding:** actual settled historical funding events are applied once per open position/event. Positive funding means longs pay shorts. Asset funding schedules vary, so the engine uses exchange timestamps rather than assuming a universal settlement interval.
+- **Daily decision:** use the first successful scheduled five-minute snapshot at or after 05:00 UTC each day. The repository cron runs at minutes 02, 07, 12, etc., so the normal first eligible snapshot is 05:02 UTC. Push and manual-dispatch runs collect marks and refresh reports but do not trigger the daily decision. GitHub scheduling remains best-effort, not a hard real-time guarantee.
+- **Shared selection:** both paths use the same cumulative available-history Sortino ranking and exactly the same highest-ranked long and lowest-ranked short, subject to the 62-return eligibility gate and current tradability.
+- **Equal-exposure path:** allocate 50% of marked equity to the long and 50% to the short, for 1.0x gross notional.
+- **Inverse-volatility path:** allocate the two legs in proportion to their inverse realized daily volatility, using the latest up to 62 aligned daily-equivalent return observations. Require at least 30 common observations for the pair-risk estimate.
+- **Risk matching:** calculate the historical daily volatility of the 50/50 equal-exposure long-minus-short pair and of the inverse-volatility weighted pair over the same aligned observations. Scale the inverse-volatility path's gross notional by the ratio of those volatilities. Cap the multiplier at 5.0x; when the cap binds, the report flags that exact target-risk matching was not achieved. This is a historical estimate, not a guarantee of future realized risk.
+- **Independent accounting:** each path has separate cash, positions, realized and unrealized P&L, funding application and equity history. Both paths share the same market catalogue, five-minute snapshots, daily candles and ranking decision.
+- **Daily reset:** close the previous book and reopen the new pair once per UTC date. If the pair, risk estimate, quote size, minimum size or fresh close marks fail validation, do not open a one-sided or partially sized portfolio; retry on later scheduled snapshots.
+- **Entry/exit:** longs enter at displayed ask and exit at bid; shorts enter at bid and exit at ask. Displayed sizes are checked. When a valid quote is unavailable, the current mark is used only where the existing execution safeguards permit it.
+- **Funding:** actual settled funding events are applied once per open-position/funding-event pair, independently for each path. Positive funding means longs pay shorts.
 - **Fees:** no unverified fee schedule is invented; simulated exchange fees are zero by default and must be configured from a verified applicable schedule before interpreting results as net-of-fee performance.
-- **Paper capital:** initial equity defaults to USD 1,000 and can be changed through `PAPER_INITIAL_EQUITY_USD`.
+- **Paper capital:** each path starts with the configured initial equity (USD 1,000 by default). The inverse-volatility path begins when this paired implementation is activated; its chart does not fabricate earlier performance.
 
 ## Data quality and operational safety
 
@@ -73,7 +78,7 @@ python -m unittest discover -s tests -v
 |---|---:|---|
 | `PAPER_INITIAL_EQUITY_USD` | `1000` | Initial simulated equity in USD |
 | `PAPER_MIN_HISTORY_RETURNS` | `62` | Minimum daily-equivalent return observations; ranking uses the full available history |
-| `PAPER_REBALANCE_UTC_TIME` | `14:30` | Daily reset time in UTC |
+| `PAPER_DAILY_CLOSE_UTC_TIME` | `05:00` | Daily decision cutoff; execute on the first scheduled five-minute snapshot at or after this UTC time |
 | `PAPER_DB_PATH` | `state/kalshi_sortino.sqlite3` | Local SQLite state path |
 | `KALSHI_API_BASE` | Production Perps API | API base override for compatible environments |
 
@@ -92,12 +97,14 @@ See [live paper status](reports/STATUS.md) and [full captured equity history](re
 Created or refreshed under `reports/` on every successful five-minute workflow run:
 
 - `STATUS.md` — current paper NAV, return, maximum observed drawdown, exposures, positions and data-quality notes, with embedded SVG charts.
-- `equity_curve.svg` — human-readable NAV chart with initial-capital reference line and labeled start/latest values.
+- `equity_curve.svg` — equal-exposure and inverse-volatility risk-matched NAV comparison with an initial-capital reference line.
 - `drawdown_curve.svg` — peak-to-trough drawdown chart.
-- `equity_curve.csv` — complete timestamped NAV history, with one mark per successful workflow invocation (five-minute target schedule).
-- `trade_history.csv` — paper position opens/closes and funding cash flows.
+- `equity_curve.csv` — timestamped NAV history for both paths, with one mark per successful workflow invocation (five-minute target schedule).
+- `trade_history.csv` — opens, closes and funding cash flows for both paths.
 - `daily_rankings.csv` — eligible tickers only, cumulative Sortino, full observation count, rank and selected side (one long and one short).
 - `market_universe.csv` — tracked markets, expiry/status, observed daily-equivalent return count and whether each perpetual passes the 62-observation history gate.
+- `portfolio_ledger.csv` — one timestamp-ordered file containing both paths' equity observations and all opens, closes and funding events.
+- `inverse_volatility_allocations.csv` — inverse-volatility weights, volatility estimates, leverage and leverage-cap diagnostics.
 - `snapshots_YYYY-MM-DD.csv.gz` — compressed five-minute snapshot history for the previous completed UTC day.
 
 ## GitHub Actions
