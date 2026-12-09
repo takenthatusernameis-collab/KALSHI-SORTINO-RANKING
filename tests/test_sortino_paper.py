@@ -3,6 +3,7 @@ import unittest
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
+from xml.etree import ElementTree
 
 # Importing runner installs the validated methodology overlays on the core.
 import runner  # noqa: F401
@@ -16,6 +17,8 @@ from sortino_paper import (
     open_positions,
     parse_timestamp,
     sortino_ratio,
+    render_equity_curve_svg,
+    render_drawdown_curve_svg,
     utc_rebalance_due,
     valid_quotes,
 )
@@ -103,6 +106,40 @@ class SortinoTests(unittest.TestCase):
         longs, shorts = choose_ranked(ranked, Decimal("0.20"), current)
         self.assertEqual([x["ticker"] for x in longs], ["T0", "T1"])
         self.assertEqual([x["ticker"] for x in shorts], ["T9", "T8"])
+
+
+
+
+class HumanReadableCurveTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = [
+            {"snapshot_ts": 1_790_000_000, "equity": "1000.00"},
+            {"snapshot_ts": 1_790_000_300, "equity": "1010.00"},
+            {"snapshot_ts": 1_790_000_600, "equity": "990.00"},
+        ]
+
+    def test_equity_curve_is_valid_svg_with_initial_capital_and_latest_nav(self):
+        svg = render_equity_curve_svg(self.rows, Decimal("1000"))
+        root = ElementTree.fromstring(svg)
+        self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
+        self.assertIn("Equity Curve", svg)
+        self.assertIn("Initial capital: 1000.00 USD", svg)
+        self.assertIn("Latest: 990.0000 USD", svg)
+        self.assertIn("3 observations", svg)
+        self.assertIn("<polyline", svg)
+
+    def test_drawdown_curve_shows_peak_to_trough_loss(self):
+        svg = render_drawdown_curve_svg(self.rows, Decimal("1000"))
+        root = ElementTree.fromstring(svg)
+        self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
+        self.assertIn("Maximum observed drawdown: -1.980%", svg)
+        self.assertIn("<polyline", svg)
+
+    def test_single_observation_produces_a_valid_equity_chart(self):
+        svg = render_equity_curve_svg(self.rows[:1], Decimal("1000"))
+        root = ElementTree.fromstring(svg)
+        self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
+        self.assertIn("1 observations", svg)
 
 
 class FundingLedgerTests(unittest.TestCase):
