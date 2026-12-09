@@ -8,6 +8,49 @@ import sortino_paper as core
 
 
 class DailyDecisionResetTests(unittest.TestCase):
+    def test_marked_commit_reset_is_idempotent_for_the_same_commit_sha(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = core.PaperDatabase(Path(temp) / "one-time.sqlite3")
+            db.set_meta("last_rebalance_date", "2026-12-09")
+            db.set_meta("inverse_last_rebalance_date", "2026-12-09")
+
+            applied = runner.apply_one_time_commit_reset(
+                db, 1_800_000_123, "push", True, True, "commit-sha-123"
+            )
+            self.assertTrue(applied)
+            self.assertIsNone(db.get_meta("last_rebalance_date"))
+            self.assertIsNone(db.get_meta("inverse_last_rebalance_date"))
+            self.assertEqual(db.get_meta("decision_reset_trigger_sha"), "commit-sha-123")
+
+            # Simulate the daily engine recording its successful decision.
+            db.set_meta("last_rebalance_date", "2026-12-09")
+            db.set_meta("inverse_last_rebalance_date", "2026-12-09")
+            db.connection.commit()
+            replayed = runner.apply_one_time_commit_reset(
+                db, 1_800_000_456, "push", True, True, "commit-sha-123"
+            )
+            self.assertFalse(replayed)
+            self.assertEqual(db.get_meta("last_rebalance_date"), "2026-12-09")
+            self.assertEqual(db.get_meta("inverse_last_rebalance_date"), "2026-12-09")
+            db.close()
+
+    def test_reset_is_not_applied_without_the_exact_marked_push(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = core.PaperDatabase(Path(temp) / "unmarked.sqlite3")
+            db.set_meta("last_rebalance_date", "2026-12-09")
+            for event_name, commit_trigger, reset_requested in (
+                ("push", False, True),
+                ("push", True, False),
+                ("workflow_dispatch", True, True),
+                ("schedule", True, True),
+            ):
+                self.assertFalse(runner.apply_one_time_commit_reset(
+                    db, 1_800_000_123, event_name, commit_trigger,
+                    reset_requested, "commit-sha-123"
+                ))
+                self.assertEqual(db.get_meta("last_rebalance_date"), "2026-12-09")
+            db.close()
+
     def test_reset_clears_only_the_two_completion_markers_and_keeps_history(self):
         with tempfile.TemporaryDirectory() as temp:
             db = core.PaperDatabase(Path(temp) / "reset.sqlite3")
