@@ -77,6 +77,18 @@ class InverseVolatilitySizingTests(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertEqual(result["common_observations"], 62)
 
+    def test_leverage_cap_is_applied_and_flagged(self):
+        x = [math.sin(i * 1.17) + 0.4 * math.cos(i * 0.37) for i in range(62)]
+        z = [math.sin(i * 2.03 + 0.4) + 0.3 * math.cos(i * 0.83) for i in range(62)]
+        long = {i: 0.02 * a + 0.0001 * b for i, (a, b) in enumerate(zip(x, z))}
+        short = {i: 0.01 * a + 0.0001 * b for i, (a, b) in enumerate(zip(x, z))}
+        result = paired.estimate_inverse_volatility_allocation(long, short)
+        self.assertIsNotNone(result)
+        self.assertTrue(result["leverage_capped"])
+        self.assertGreater(result["raw_leverage"], 5.0)
+        self.assertEqual(result["leverage_used"], 5.0)
+        self.assertLess(result["estimated_daily_volatility"], result["target_daily_volatility"])
+
     def test_fewer_than_30_common_returns_is_not_sized(self):
         self.assertIsNone(paired.estimate_inverse_volatility_allocation(
             return_map(count=29), return_map(count=29, phase=0.4)
@@ -125,6 +137,13 @@ class InverseVolatilityPortfolioTests(unittest.TestCase):
             self.assertLessEqual(gross, expected_gross)
             self.assertGreater(gross, expected_gross * Decimal("0.999"))
             self.assertEqual(db.get_meta("inverse_last_rebalance_date"), "2026-12-09")
+            # A second scheduled pass on the same UTC date is idempotent.
+            ok_again, status_again = paired.rebalance_inverse_volatility(
+                db, [{"ticker": "LONGPERP"}], [{"ticker": "SHORTPERP"}], current, now
+            )
+            self.assertFalse(ok_again)
+            self.assertEqual(status_again, "inverse_already_rebalanced_today")
+            self.assertEqual(len(paired.open_positions_for_path(db)), 2)
             db.close()
 
     def test_funding_event_is_applied_once_per_inverse_position(self):
