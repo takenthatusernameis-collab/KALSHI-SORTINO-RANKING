@@ -160,7 +160,7 @@ class InverseVolatilityPortfolioTests(unittest.TestCase):
                 "equity": Decimal("1000"), "long_exposure": Decimal("500"),
                 "short_exposure": Decimal("500"), "net_exposure": Decimal("0"),
             }
-            paired.record_equity(db, ts, equal_values)
+            db.record_equity(ts, equal_values)
             inverse_values = {
                 "cash": Decimal("1000"), "unrealized": Decimal("0"),
                 "equity": Decimal("1000"), "long_exposure": Decimal("400"),
