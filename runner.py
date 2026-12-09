@@ -167,12 +167,51 @@ def market_is_perpetual(market: dict[str, Any]) -> bool:
 DAILY_CLOSE_UTC = os.getenv("PAPER_DAILY_CLOSE_UTC_TIME", os.getenv("PAPER_REBALANCE_UTC_TIME", "05:00"))
 
 
-def scheduled_daily_decision_due(now: datetime, event_name: str | None = None) -> bool:
-    """Only the first scheduled snapshot at/after the daily-close cutoff may decide."""
+def scheduled_daily_decision_due(
+    now: datetime,
+    event_name: str | None = None,
+    commit_trigger: bool | None = None,
+) -> bool:
+    """Allow scheduled/manual decisions and one specifically marked commit trigger.
+
+    Ordinary code pushes remain snapshot/report-only. The commit exception is
+    explicitly enabled by the workflow only when its commit message contains
+    the one-time [paper-daily-decision] marker.
+    """
     event = os.getenv("GITHUB_EVENT_NAME") if event_name is None else event_name
-    if event not in (None, "", "schedule"):
-        return False
-    return core.utc_rebalance_due(now)
+    marked_commit = (
+        os.getenv("PAPER_COMMIT_DECISION_TRIGGER", "").lower() == "true"
+        if commit_trigger is None else bool(commit_trigger)
+    )
+    if event in (None, ""):
+        allowed_event = True  # local/manual developer invocation
+    elif event in ("schedule", "workflow_dispatch"):
+        allowed_event = True
+    elif event == "push":
+        allowed_event = marked_commit
+    else:
+        allowed_event = False
+    return allowed_event and core.utc_rebalance_due(now)
+
+
+def reset_daily_decision_markers(db: core.PaperDatabase, now_ts: int,
+                                 reason: str) -> dict[str, str | None]:
+    """Clear only today's two rebalance guards and retain an audit of their prior values."""
+    keys = {
+        "equal_exposure": "last_rebalance_date",
+        "inverse_volatility": "inverse_last_rebalance_date",
+    }
+    previous = {path: db.get_meta(key) for path, key in keys.items()}
+    for path, value in previous.items():
+        db.set_meta(f"decision_reset_previous_{path}_date", value or "not_set")
+    db.set_meta("decision_reset_ts", now_ts)
+    db.set_meta("decision_reset_reason", reason)
+    db.connection.execute(
+        "DELETE FROM metadata WHERE key IN (?,?)",
+        (keys["equal_exposure"], keys["inverse_volatility"]),
+    )
+    db.connection.commit()
+    return previous
 
 
 def configure():
@@ -227,8 +266,20 @@ def run_once() -> int:
         inverse_funding_count = paired.apply_funding(db)
 
         today_utc = now.astimezone(timezone.utc).date().isoformat()
-        last_rebalance_date = db.get_meta("last_rebalance_date")
         event_name = os.getenv("GITHUB_EVENT_NAME")
+        is_marked_commit = (
+            event_name == "push"
+            and os.getenv("PAPER_COMMIT_DECISION_TRIGGER", "").lower() == "true"
+        )
+        if is_marked_commit and os.getenv("PAPER_RESET_DAILY_DECISIONS", "").lower() == "true":
+            previous_markers = reset_daily_decision_markers(
+                db, now_ts, "one_time_marked_commit_trigger"
+            )
+            core.LOG.warning(
+                "Reset daily decision completion markers via one-time commit trigger: %s",
+                previous_markers,
+            )
+        last_rebalance_date = db.get_meta("last_rebalance_date")
         decision_allowed = scheduled_daily_decision_due(now, event_name)
         did_rebalance = False
         if decision_allowed:
@@ -249,8 +300,8 @@ def run_once() -> int:
             else:
                 inverse_success = False
                 inverse_status = "inverse_already_rebalanced_today"
-        elif event_name not in (None, "", "schedule"):
-            status = f"daily_decision_skipped_non_schedule_event:{event_name}"
+        elif not decision_allowed:
+            status = f"daily_decision_skipped_non_decision_event:{event_name or 'unknown'}"
             inverse_status = status
         elif last_rebalance_date == today_utc:
             status = "already_rebalanced_today"
