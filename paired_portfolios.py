@@ -606,6 +606,237 @@ def render_paired_equity_curve_svg(
     return "".join(pieces)
 
 
+def render_inverse_volatility_equity_curve_svg(
+    rows: list[sqlite3.Row],
+    initial_equity: Decimal,
+    allocation: sqlite3.Row | None = None,
+) -> str:
+    """Render only observed inverse-volatility path equity; never backfill pre-activation."""
+    points = [
+        (int(row["snapshot_ts"]), float(Decimal(row["equity"])))
+        for row in rows
+    ]
+    title = "Kalshi Sortino — Inverse-Volatility Risk-Matched Equity"
+    if not points:
+        return (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" '
+            'viewBox="0 0 1200 320" role="img"><text x="600" y="160" '
+            'text-anchor="middle" font-family="Arial,sans-serif" font-size="24">'
+            'Waiting for inverse-volatility equity observations</text></svg>'
+        )
+
+    left, right, top, bottom = 112.0, 1145.0, 112.0, 390.0
+    values = [value for _, value in points] + [float(initial_equity)]
+    low, high = min(values), max(values)
+    span = max(high - low, abs(high) * 0.002, 0.01)
+    low -= span * 0.12
+    high += span * 0.12
+    min_ts, max_ts = points[0][0], points[-1][0]
+
+    def x_at(ts: int) -> float:
+        if max_ts == min_ts:
+            return (left + right) / 2
+        return left + (right - left) * (ts - min_ts) / (max_ts - min_ts)
+
+    def y_at(value: float) -> float:
+        return bottom - (value - low) / (high - low) * (bottom - top)
+
+    if allocation is not None:
+        leverage = float(allocation["leverage_used"])
+        target_risk = float(allocation["target_daily_volatility"])
+        estimated_risk = float(allocation["estimated_daily_volatility"])
+        cap_note = " · leverage cap hit" if bool(allocation["leverage_capped"]) else ""
+        subtitle = (
+            f"Inverse-volatility weights · leverage {leverage:.4f}x · "
+            f"equal-exposure target risk {target_risk:.4%} daily · "
+            f"estimated risk after leverage {estimated_risk:.4%}{cap_note}"
+        )
+        leverage_note = f"{leverage:.4f}x leverage"
+    else:
+        subtitle = "Independent inverse-volatility paper path · no pre-activation values fabricated"
+        leverage_note = "risk-matched leverage unavailable"
+
+    pieces = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" '
+        'viewBox="0 0 1200 480" role="img" aria-labelledby="inverse-equity-title inverse-equity-desc">',
+        f'<title id="inverse-equity-title">{title}</title>',
+        f'<desc id="inverse-equity-desc">Inverse-volatility risk-matched equity path; {len(points)} '
+        'recorded observations, beginning at path activation. No earlier values are fabricated.</desc>',
+        '<rect width="100%" height="100%" fill="#fff"/>',
+        '<g font-family="Arial,sans-serif" fill="#222">',
+        f'<text x="600" y="34" font-size="24" font-weight="bold" text-anchor="middle">{title}</text>',
+        f'<text x="600" y="66" font-size="14" fill="#666" text-anchor="middle">{subtitle}</text>',
+    ]
+    for i in range(5):
+        frac = i / 4
+        value = high - (high - low) * frac
+        y = top + (bottom - top) * frac
+        pieces.extend([
+            f'<line x1="{left:.0f}" y1="{y:.2f}" x2="{right:.0f}" y2="{y:.2f}" stroke="#e5e7eb"/>',
+            f'<text x="{left-12:.0f}" y="{y+5:.2f}" text-anchor="end" font-size="14" fill="#555">{value:,.2f} USD</text>',
+        ])
+
+    initial_y = y_at(float(initial_equity))
+    pieces.extend([
+        f'<line x1="{left:.0f}" y1="{initial_y:.2f}" x2="{right:.0f}" y2="{initial_y:.2f}" '
+        'stroke="#777" stroke-width="1.5" stroke-dasharray="6 5"/>',
+        f'<text x="{right-8:.0f}" y="{initial_y-8:.2f}" text-anchor="end" font-size="13" fill="#555">'
+        f'Initial path equity: {initial_equity:.2f} USD</text>',
+        f'<line x1="{left:.0f}" y1="{top:.0f}" x2="{left:.0f}" y2="{bottom:.0f}" stroke="#666"/>',
+        f'<line x1="{left:.0f}" y1="{bottom:.0f}" x2="{right:.0f}" y2="{bottom:.0f}" stroke="#666"/>',
+    ])
+    coords = " ".join(f"{x_at(ts):.2f},{y_at(value):.2f}" for ts, value in points)
+    if len(points) > 1:
+        pieces.append(
+            f'<polyline points="{coords}" fill="none" stroke="#059669" stroke-width="3" '
+            'stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+    for ts, value in points:
+        pieces.append(
+            f'<circle cx="{x_at(ts):.2f}" cy="{y_at(value):.2f}" r="2.8" fill="#059669"/>'
+        )
+    latest_ts, latest_value = points[-1]
+    latest_x, latest_y = x_at(latest_ts), y_at(latest_value)
+    pieces.append(f'<circle cx="{latest_x:.2f}" cy="{latest_y:.2f}" r="5" fill="#059669"/>')
+    pieces.append(
+        f'<text x="{right-8:.0f}" y="{latest_y-12:.2f}" text-anchor="end" font-size="13" '
+        f'fill="#047857">Latest: {latest_value:,.4f} USD</text>'
+    )
+    for ts, anchor, x in (
+        (min_ts, "start", left),
+        ((min_ts + max_ts) // 2, "middle", (left + right) / 2),
+        (max_ts, "end", right),
+    ):
+        date_label = datetime.fromtimestamp(ts, UTC).strftime("%Y-%m-%d")
+        time_label = datetime.fromtimestamp(ts, UTC).strftime("%H:%M UTC")
+        pieces.append(
+            f'<text x="{x:.2f}" y="432" text-anchor="{anchor}" font-size="15" '
+            f'font-weight="bold" fill="#444">{date_label}</text>'
+        )
+        pieces.append(
+            f'<text x="{x:.2f}" y="454" text-anchor="{anchor}" font-size="13" fill="#555">{time_label}</text>'
+        )
+    pieces.extend([
+        f'<text x="{right:.0f}" y="475" text-anchor="end" font-size="12" fill="#777">'
+        f'{len(points)} actual observations · {leverage_note} · USD</text>',
+        '</g></svg>',
+    ])
+    return "".join(pieces)
+
+
+def render_inverse_volatility_drawdown_curve_svg(
+    rows: list[sqlite3.Row],
+    initial_equity: Decimal,
+) -> str:
+    """Render inverse-path drawdown from its initial capital / rolling high-water mark."""
+    peak = initial_equity
+    points: list[tuple[int, float]] = []
+    for row in rows:
+        value = Decimal(row["equity"])
+        peak = max(peak, value)
+        drawdown = float((value / peak - Decimal(1)) * Decimal(100)) if peak > 0 else 0.0
+        points.append((int(row["snapshot_ts"]), drawdown))
+
+    title = "Kalshi Sortino — Inverse-Volatility Risk-Matched Drawdown"
+    if not points:
+        return (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" '
+            'viewBox="0 0 1200 320" role="img"><text x="600" y="160" '
+            'text-anchor="middle" font-family="Arial,sans-serif" font-size="24">'
+            'Waiting for inverse-volatility drawdown observations</text></svg>'
+        )
+
+    left, right, top, bottom = 112.0, 1145.0, 102.0, 390.0
+    drawdowns = [value for _, value in points]
+    worst = min([0.0, *drawdowns])
+    best = max([0.0, *drawdowns])
+    span = max(best - worst, 0.1)
+    low = worst - span * 0.12
+    high = best + span * 0.12
+    min_ts, max_ts = points[0][0], points[-1][0]
+
+    def x_at(ts: int) -> float:
+        if max_ts == min_ts:
+            return (left + right) / 2
+        return left + (right - left) * (ts - min_ts) / (max_ts - min_ts)
+
+    def y_at(value: float) -> float:
+        return bottom - (value - low) / (high - low) * (bottom - top)
+
+    zero_y = y_at(0.0)
+    coords = " ".join(f"{x_at(ts):.2f},{y_at(value):.2f}" for ts, value in points)
+    polygon = (
+        f"{x_at(points[0][0]):.2f},{zero_y:.2f} "
+        + coords + " "
+        + f"{x_at(points[-1][0]):.2f},{zero_y:.2f}"
+    )
+    max_drawdown = worst
+
+    pieces = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" '
+        'viewBox="0 0 1200 480" role="img" aria-labelledby="inverse-dd-title inverse-dd-desc">',
+        f'<title id="inverse-dd-title">{title}</title>',
+        f'<desc id="inverse-dd-desc">Drawdown is calculated from initial path equity and the running '
+        f'high-water mark. Worst observed drawdown: {max_drawdown:.4f}% across {len(points)} observations.</desc>',
+        '<rect width="100%" height="100%" fill="#fff"/>',
+        '<g font-family="Arial,sans-serif" fill="#222">',
+        f'<text x="600" y="34" font-size="24" font-weight="bold" text-anchor="middle">{title}</text>',
+        '<text x="600" y="66" font-size="14" fill="#666" text-anchor="middle">'
+        'Drawdown = equity / prior high-water mark − 1 · includes initial path capital</text>',
+    ]
+    for i in range(5):
+        frac = i / 4
+        value = high - (high - low) * frac
+        y = top + (bottom - top) * frac
+        pieces.extend([
+            f'<line x1="{left:.0f}" y1="{y:.2f}" x2="{right:.0f}" y2="{y:.2f}" stroke="#e5e7eb"/>',
+            f'<text x="{left-12:.0f}" y="{y+5:.2f}" text-anchor="end" font-size="14" fill="#555">{value:.3f}%</text>',
+        ])
+    pieces.extend([
+        f'<line x1="{left:.0f}" y1="{zero_y:.2f}" x2="{right:.0f}" y2="{zero_y:.2f}" '
+        'stroke="#555" stroke-width="1.4"/>',
+        f'<line x1="{left:.0f}" y1="{top:.0f}" x2="{left:.0f}" y2="{bottom:.0f}" stroke="#666"/>',
+        f'<line x1="{left:.0f}" y1="{bottom:.0f}" x2="{right:.0f}" y2="{bottom:.0f}" stroke="#666"/>',
+        f'<polygon points="{polygon}" fill="#b91c1c" opacity="0.12"/>',
+    ])
+    if len(points) > 1:
+        pieces.append(
+            f'<polyline points="{coords}" fill="none" stroke="#b91c1c" stroke-width="3" '
+            'stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+    for ts, value in points:
+        pieces.append(
+            f'<circle cx="{x_at(ts):.2f}" cy="{y_at(value):.2f}" r="2.8" fill="#b91c1c"/>'
+        )
+    latest_ts, latest_value = points[-1]
+    latest_x, latest_y = x_at(latest_ts), y_at(latest_value)
+    pieces.append(f'<circle cx="{latest_x:.2f}" cy="{latest_y:.2f}" r="5" fill="#b91c1c"/>')
+    pieces.append(
+        f'<text x="{right-8:.0f}" y="{latest_y-12:.2f}" text-anchor="end" font-size="13" '
+        f'fill="#991b1b">Latest: {latest_value:.4f}%</text>'
+    )
+    for ts, anchor, x in (
+        (min_ts, "start", left),
+        ((min_ts + max_ts) // 2, "middle", (left + right) / 2),
+        (max_ts, "end", right),
+    ):
+        date_label = datetime.fromtimestamp(ts, UTC).strftime("%Y-%m-%d")
+        time_label = datetime.fromtimestamp(ts, UTC).strftime("%H:%M UTC")
+        pieces.append(
+            f'<text x="{x:.2f}" y="432" text-anchor="{anchor}" font-size="15" '
+            f'font-weight="bold" fill="#444">{date_label}</text>'
+        )
+        pieces.append(
+            f'<text x="{x:.2f}" y="454" text-anchor="{anchor}" font-size="13" fill="#555">{time_label}</text>'
+        )
+    pieces.extend([
+        f'<text x="{right:.0f}" y="475" text-anchor="end" font-size="12" fill="#777">'
+        f'Worst observed drawdown: {max_drawdown:.4f}% · {len(points)} observations</text>',
+        '</g></svg>',
+    ])
+    return "".join(pieces)
+
+
 def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     equal_rows = _rows(db, "SELECT * FROM equity_curve ORDER BY snapshot_ts")
@@ -679,9 +910,26 @@ def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
           r["leverage_used"],r["target_daily_volatility"],r["estimated_daily_volatility"],
           r["common_observations"],r["leverage_capped"]] for r in allocations),
     )
+    latest_allocation = allocations[-1] if allocations else None
+    (REPORTS_DIR / "inverse_volatility_equity_curve.svg").write_text(
+        render_inverse_volatility_equity_curve_svg(inverse_rows, inverse_initial, latest_allocation),
+        encoding="utf-8",
+    )
+    (REPORTS_DIR / "inverse_volatility_drawdown_curve.svg").write_text(
+        render_inverse_volatility_drawdown_curve_svg(inverse_rows, inverse_initial),
+        encoding="utf-8",
+    )
 
     status_path = REPORTS_DIR / "STATUS.md"
     base = status_path.read_text(encoding="utf-8") if status_path.exists() else "# Kalshi Sortino Paper Simulation — STATUS\n"
+    # The parallel comparison is a generated tail section. Replace it on every
+    # export rather than appending another copy when this exporter is rerun.
+    generated_marker = "\n<!-- BEGIN GENERATED PARALLEL PORTFOLIO SECTION -->"
+    legacy_heading = "\n## Parallel portfolio comparison"
+    if generated_marker in base:
+        base = base.split(generated_marker, 1)[0].rstrip()
+    elif legacy_heading in base:
+        base = base.split(legacy_heading, 1)[0].rstrip()
     equal_latest = equal_rows[-1] if equal_rows else None
     inverse_latest = inverse_rows[-1] if inverse_rows else None
     inverse_initial = Decimal(db.get_meta("inverse_initial_equity_usd", str(initial)))
@@ -723,6 +971,14 @@ def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
         "",
         "![Equal exposure and inverse-volatility risk-matched equity curves](equity_curve.svg)",
         "",
+        "### Inverse-volatility risk-matched equity path",
+        "",
+        "![Inverse-volatility risk-matched equity curve](inverse_volatility_equity_curve.svg)",
+        "",
+        "### Inverse-volatility risk-matched drawdown",
+        "",
+        "![Inverse-volatility risk-matched drawdown](inverse_volatility_drawdown_curve.svg)",
+        "",
         "[Combined event ledger: both equity curves, opens, closes and funding events](portfolio_ledger.csv)",
         "",
         "[Combined trade history](trade_history.csv) · [Inverse-volatility sizing diagnostics](inverse_volatility_allocations.csv)",
@@ -753,5 +1009,9 @@ def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
             f"- Previous inverse-volatility completion date: {db.get_meta('decision_reset_previous_inverse_volatility_date', 'not recorded')}.",
             f"- One-time trigger commit SHA: {db.get_meta('decision_reset_trigger_sha', 'not recorded')}.",
         ]
-    with status_path.open("a", encoding="utf-8") as handle:
-        handle.write("\n".join(section) + "\n")
+    section = ["<!-- BEGIN GENERATED PARALLEL PORTFOLIO SECTION -->", *section,
+                "<!-- END GENERATED PARALLEL PORTFOLIO SECTION -->"]
+    status_path.write_text(
+        base.rstrip() + "\n\n" + "\n".join(section) + "\n",
+        encoding="utf-8",
+    )

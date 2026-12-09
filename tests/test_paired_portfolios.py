@@ -226,6 +226,20 @@ class InverseVolatilityPortfolioTests(unittest.TestCase):
             self.assertEqual(sum(row["event_type"] == "EQUITY" for row in ledger), 2)
             self.assertEqual(sum(row["event_type"] == "OPEN" for row in ledger), 2)
             self.assertTrue((report_dir / "equity_curve.svg").is_file())
+            inverse_equity = report_dir / "inverse_volatility_equity_curve.svg"
+            inverse_drawdown = report_dir / "inverse_volatility_drawdown_curve.svg"
+            self.assertTrue(inverse_equity.is_file())
+            self.assertTrue(inverse_drawdown.is_file())
+            self.assertIn("Inverse-Volatility Risk-Matched Equity", inverse_equity.read_text(encoding="utf-8"))
+            self.assertIn("Inverse-Volatility Risk-Matched Drawdown", inverse_drawdown.read_text(encoding="utf-8"))
+            status_text = (report_dir / "STATUS.md").read_text(encoding="utf-8")
+            self.assertIn("inverse_volatility_equity_curve.svg", status_text)
+            self.assertIn("inverse_volatility_drawdown_curve.svg", status_text)
+            self.assertEqual(status_text.count("## Parallel portfolio comparison"), 1)
+            # Re-exporting replaces the generated tail instead of duplicating it.
+            paired.export_reports(db, ts)
+            status_text = (report_dir / "STATUS.md").read_text(encoding="utf-8")
+            self.assertEqual(status_text.count("## Parallel portfolio comparison"), 1)
             with (report_dir / "equity_curve.csv").open(newline="", encoding="utf-8") as handle:
                 fields = next(csv.reader(handle))
             self.assertIn("equal_exposure_equity_usd", fields)

@@ -99,7 +99,9 @@ Created or refreshed under `reports/` on every successful five-minute workflow r
 
 - `STATUS.md` — current paper NAV, return, maximum observed drawdown, exposures, positions and data-quality notes, with embedded SVG charts.
 - `equity_curve.svg` — equal-exposure and inverse-volatility risk-matched NAV comparison with an initial-capital reference line.
-- `drawdown_curve.svg` — peak-to-trough drawdown chart.
+- `drawdown_curve.svg` — equal-exposure portfolio peak-to-trough drawdown chart.
+- `inverse_volatility_equity_curve.svg` — the independent inverse-volatility path's observed equity history, using inverse-volatility leg weights and leverage scaled to the equal-exposure pair's estimated risk. No pre-activation history is fabricated.
+- `inverse_volatility_drawdown_curve.svg` — the inverse-volatility path's own drawdown from initial capital and its running high-water mark.
 - `equity_curve.csv` — timestamped NAV history for both paths, with one mark per successful workflow invocation (five-minute target schedule).
 - `trade_history.csv` — opens, closes and funding cash flows for both paths.
 - `daily_rankings.csv` — eligible tickers only, cumulative Sortino, full observation count, rank and selected side (one long and one short).
