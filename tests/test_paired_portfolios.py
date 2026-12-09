@@ -243,7 +243,7 @@ class DailyDecisionTimingTests(unittest.TestCase):
         self.assertTrue(runner.scheduled_daily_decision_due(late_snapshot, "schedule"))
         self.assertFalse(runner.scheduled_daily_decision_due(before, "workflow_dispatch"))
         self.assertTrue(runner.scheduled_daily_decision_due(first_snapshot, "workflow_dispatch"))
-        self.assertFalse(runner.scheduled_daily_decision_due(first_snapshot, "push"))
+        self.assertFalse(runner.scheduled_daily_decision_due(first_snapshot, "push", commit_trigger=False))
         self.assertTrue(runner.scheduled_daily_decision_due(first_snapshot, "push", commit_trigger=True))
         self.assertFalse(runner.scheduled_daily_decision_due(first_snapshot, "repository_dispatch"))
 
