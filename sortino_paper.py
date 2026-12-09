@@ -25,8 +25,12 @@ SNAPSHOT_SECONDS = 300
 FUNDING_SYNC_SECONDS = 6 * 60 * 60
 HISTORY_SYNC_SECONDS = 20 * 60 * 60
 MARK_MAX_AGE_SECONDS = 20 * 60
-MIN_HISTORY_RETURNS = int(os.getenv("PAPER_MIN_HISTORY_RETURNS", "20"))
-TAIL_FRACTION = Decimal(os.getenv("PAPER_TAIL_FRACTION", "0.10"))
+MIN_HISTORY_RETURNS = int(os.getenv("PAPER_MIN_HISTORY_RETURNS", "62"))
+POSITIONS_PER_SIDE = 1
+PORTFOLIO_POLICY = (
+    "cumulative available-history Sortino; at least 62 valid daily-equivalent returns; "
+    "one long and one short"
+)
 INITIAL_EQUITY = Decimal(os.getenv("PAPER_INITIAL_EQUITY_USD", "1000"))
 DB_PATH = Path(os.getenv("PAPER_DB_PATH", "state/kalshi_sortino.sqlite3"))
 REPORTS_DIR = Path("reports")
@@ -659,8 +663,9 @@ def close_all_positions(db: PaperDatabase, current: dict[str, dict[str, Any]],
     return True
 
 
-def choose_ranked(ranked: list[dict[str, Any]], fraction: Decimal,
+def choose_ranked(ranked: list[dict[str, Any]],
                   current: dict[str, dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Choose one highest-Sortino long and one lowest-Sortino short."""
     tradable = [
         item for item in ranked
         if item["ticker"] in current
@@ -669,11 +674,10 @@ def choose_ranked(ranked: list[dict[str, Any]], fraction: Decimal,
     ]
     if len(tradable) < 2:
         return [], []
-    count = max(1, int(Decimal(len(tradable)) * fraction))
-    count = min(count, len(tradable) // 2)
-    if count < 1:
-        return [], []
-    return tradable[:count], list(reversed(tradable[-count:]))
+    return (
+        tradable[:POSITIONS_PER_SIDE],
+        list(reversed(tradable[-POSITIONS_PER_SIDE:])),
+    )
 
 
 def open_positions(db: PaperDatabase, longs: list[dict[str, Any]],
@@ -781,13 +785,19 @@ def perform_daily_rebalance(db: PaperDatabase, active_perpetuals: list[dict[str,
         return False, "before_daily_reset_time"
     now_ts = epoch(now)
     ranked = build_rankings(db, active_perpetuals, now_ts)
-    if len(ranked) < 2:
-        return False, f"insufficient_rankable_markets:{len(ranked)}"
-    longs, shorts = choose_ranked(ranked, TAIL_FRACTION, current)
-    if not longs or not shorts:
-        return False, "insufficient_open_markets_for_both_sides"
+    longs, shorts = choose_ranked(ranked, current)
+
+    # Do not carry positions opened under the former 20-observation /
+    # multi-position policy into this stricter strategy. Flatten the old book
+    # at reset when fresh exit marks are available, even if no replacement
+    # pair currently passes the history and tradability filters.
     if not close_all_positions(db, current, now_ts):
         return False, "close_blocked_by_missing_fresh_marks"
+    if not longs or not shorts:
+        db.store_rankings(rebalance_date, ranked, set(), set())
+        db.set_meta("last_ranked_count", len(ranked))
+        return False, f"no_eligible_long_short_pair:rankable={len(ranked)}"
+
     opened = open_positions(db, longs, shorts, current, now_ts, rebalance_date)
     if opened < 2:
         close_all_positions(db, current, now_ts)
@@ -800,6 +810,7 @@ def perform_daily_rebalance(db: PaperDatabase, active_perpetuals: list[dict[str,
     db.set_meta("last_ranked_count", len(ranked))
     db.set_meta("last_longs", ",".join(sorted(long_set)))
     db.set_meta("last_shorts", ",".join(sorted(short_set)))
+    db.set_meta("last_rebalance_policy", PORTFOLIO_POLICY)
     return True, f"success_opened:{opened}"
 
 
@@ -852,7 +863,7 @@ def render_equity_curve_svg(rows: list[sqlite3.Row], initial_equity: Decimal) ->
         '<text x="600" y="34" font-size="25" font-weight="bold" text-anchor="middle">'
         'Kalshi Sortino Paper Portfolio — Equity Curve</text>',
         '<text x="600" y="61" font-size="16" fill="#666" text-anchor="middle">'
-        'Workflow-run marks · five-minute target schedule · lifetime Sortino selection · paper only</text>',
+        'Five-minute target sampling · 62-return history gate · one long / one short · paper only</text>',
     ]
     for i in range(5):
         frac = i / 4
@@ -1029,25 +1040,38 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
                first_candle_ts,last_candle_ts,market_json FROM markets ORDER BY ticker
     """).fetchall()
     market_export = []
+    history_gate_pass_count = 0
     for r in market_rows:
         raw_market = json.loads(r["market_json"])
         is_perp = market_is_perpetual(raw_market)
-        if is_perp:
-            exclusion = ""
-        elif not str(r["ticker"]).upper().endswith("PERP"):
-            exclusion = "non_perpetual_futures_ticker_class"
+        return_observations = (
+            len(daily_returns(db.candles(r["ticker"]), now_ts)) if is_perp else 0
+        )
+        if not is_perp:
+            exclusion = (
+                "non_perpetual_futures_ticker_class"
+                if not str(r["ticker"]).upper().endswith("PERP")
+                else "scheduled_expiry"
+            )
+            history_gate = "not_a_perpetual"
+        elif return_observations < MIN_HISTORY_RETURNS:
+            exclusion = f"insufficient_history:{return_observations}/{MIN_HISTORY_RETURNS}"
+            history_gate = "insufficient_history"
         else:
-            exclusion = "scheduled_expiry"
+            exclusion = ""
+            history_gate = "history_gate_passed"
+            history_gate_pass_count += 1
         market_export.append([
             r["ticker"],r["title"],r["status"],r["asset_class"],
             iso_utc(r["expiration_ts"]),iso_utc(r["listing_ts"]),r["listing_ts_source"],
             iso_utc(r["first_candle_ts"]),iso_utc(r["last_candle_ts"]),
-            int(is_perp),exclusion
+            int(is_perp),exclusion,return_observations,MIN_HISTORY_RETURNS,history_gate
         ])
     export_csv(REPORTS_DIR / "market_universe.csv",
         ["ticker","title","status","asset_class","expiration_utc","listing_timestamp_utc",
          "listing_timestamp_source","first_daily_candle_utc","last_daily_candle_utc",
-         "is_perpetual_contract","exclusion_reason"],
+         "is_perpetual_contract","exclusion_reason","daily_equivalent_return_observations",
+         "minimum_required_return_observations","sortino_history_gate"],
         market_export)
 
     previous_day = datetime.fromtimestamp(now_ts, UTC).date() - timedelta(days=1)
@@ -1081,6 +1105,11 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
         f"- True no-expiry PERP contracts tracked: {perpetual_count}",
         f"- Non-perpetual futures excluded from ranking: {catalogue_count - perpetual_count}",
         f"- Active, non-halted PERP contracts: {active_count}",
+        f"- PERP contracts passing the Sortino history gate: {history_gate_pass_count}",
+        f"- Minimum daily-equivalent return observations: {MIN_HISTORY_RETURNS}",
+        f"- Positions selected per side: {POSITIONS_PER_SIDE}",
+        f"- Sortino sample: full available valid history (not a rolling 62-day window)",
+        f"- Policy used at last successful reset: {db.get_meta('last_rebalance_policy', 'previous policy; new policy applies at next successful reset')}",
         f"- Rankable PERP markets at last reset: {sum(1 for r in ranking_rows if r['rebalance_date'] == db.get_meta('last_rebalance_date'))}",
         f"- Open paper positions: {len(positions)}",
         f"- Initial paper equity (USD): {db.get_meta('initial_equity_usd',str(INITIAL_EQUITY))}",

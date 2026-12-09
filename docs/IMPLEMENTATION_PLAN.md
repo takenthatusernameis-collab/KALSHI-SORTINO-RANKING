@@ -1,59 +1,67 @@
-# Refined execution prompt and implementation plan
+# Kalshi Sortino Paper Simulation — Current Strategy Implementation Plan
 
-## Final refined prompt
+## Objective
 
-> Build a public, research-only live paper simulation in the repository takenthatusernameis-collab/KALSHI-SORTINO-RANKING using Kalshi's dedicated Perps (margin) API.
->
-> Discover the complete no-expiry perpetual-contract universe from Kalshi's market catalogue. Track every asset class; do not impose an arbitrary crypto-only, equity-only, market-cap, or ticker allowlist. Exclude instruments with a scheduled expiry because they are not perpetuals. Keep inactive, halted and session-closed markets visible in data-quality diagnostics, but only allow currently active, non-halted and open markets to receive new paper positions.
->
-> For each contract, retrieve the full available daily price history starting at the Perps launch window and calculate its lifetime-available-history Sortino ratio from daily-equivalent price returns, using a zero minimum acceptable return. Rank the highest ratios for longs and the lowest ratios for shorts. Do not invent missing observations, listing dates, zero returns, or infinite Sortino scores. Require a minimum sample and document all history gaps and coverage limitations.
->
-> Run the data collector every five minutes and store a timestamped mark/quote snapshot for the full eligible universe. Once per UTC date, close and reopen the portfolio using only completed history available at the reset. Select the highest-ranked 10% long and lowest-ranked 10% short, with at least one instrument per side where possible. Maintain 1x gross exposure, 50% long and 50% short, with equal dollar notional within each side. Apply actual settled funding events to open paper positions exactly once. Model crossing the bid/ask where available, and clearly label mark-price fallbacks and unmodeled fees.
->
-> Use persistent, restart-safe storage and human-readable equity, drawdown, ranking, trade, funding, universe and snapshot ledgers. Add deterministic unit tests for Sortino math, daily-calendar gaps, universe filtering, funding signs/idempotency and balanced position opening. Configure the GitHub Actions schedule at five-minute intervals. Never send live orders or require trading credentials.
+Maintain a research-only, fully automated cross-sectional long/short paper portfolio using every qualifying no-expiry Kalshi Perps contract across all available asset classes. The portfolio ranks instruments by cumulative, lifetime-available-history Sortino and holds one long and one short. It never submits live orders or requires trading credentials.
 
-## Decisions fixed for this implementation
+## Strategy decisions
 
-| Concern | Decision |
+| Area | Rule |
 |---|---|
-| Exchange data surface | Kalshi Perps REST API under /margin; no event-market endpoints |
-| Universe | Every no-expiry `PERP` ticker, any asset class |
-| Exclusion | `FUTURE` ticker class or non-null expiration_ts; active status and no halt required for new positions |
-| History floor | 2026-06-01 UTC, the start of the documented June 2026 Perps launch month |
-| Listing-time semantics | Use the earliest returned daily candle; do not mislabel it as a verified listing timestamp |
-| Return frequency | 1-day candlesticks; multi-day close gaps up to 7 days converted to geometric daily-equivalent returns |
-| Sortino MAR | 0% per day |
-| Downside deviation | RMS of negative daily excess returns across the entire sample |
-| Minimum observations | 20 valid daily-equivalent returns |
-| Tail selection | Top 10% long; bottom 10% short |
-| Portfolio sizing | 1x gross; half long and half short; equal USD slots on each side |
-| Daily reset | 14:30 UTC, once per UTC date |
-| Snapshot cadence | GitHub Actions cron every five minutes |
-| Funding | Apply settled exchange funding on open paper positions; positive rate debits longs and credits shorts |
-| Execution proxy | Cross bid/ask when size is available; otherwise mark fallback is explicitly recorded |
-| Fees | Zero until a verified applicable schedule is configured; do not present output as net-of-fee |
-| Persistence | SQLite restored/saved through Actions cache; daily outputs and compressed 5-minute snapshots committed to main |
-| Credentials | No trading credentials; read-only public market data only |
+| Instrument universe | Dynamically discover all instruments from Kalshi's dedicated `GET /margin/markets` catalogue. |
+| Contract type | Include true no-expiry `PERP` contracts across every asset class. Exclude finite-expiry instruments and the `FUTURE` ticker class. |
+| Active trading eligibility | Require the exchange status to be active, not halted, and the market to be open with a usable current mark at selection time. |
+| History eligibility | At least **62 valid daily-equivalent return observations**. The first valid close does not itself constitute a return, so 62 returns normally require 63 usable daily closes. |
+| Return construction | Completed 1-day candles; do not fill missing closes or treat missing data as zero. Normalize consecutive valid close gaps of 1–7 calendar days into geometric daily-equivalent returns. Omit longer gaps. |
+| Sortino statistic | Zero daily minimum acceptable return; full available valid history for every eligible instrument. The 62-observation rule is an eligibility floor, not a rolling window. |
+| Downside sample | Use the existing Sortino downside-deviation formula. This version does not impose an additional minimum-negative-observation threshold. |
+| Selection | Exactly one long: highest Sortino among eligible, currently tradable instruments. Exactly one short: lowest Sortino among eligible, currently tradable instruments. |
+| Portfolio sizing | 1.0x gross exposure: 50% of equity in the one long and 50% in the one short. No leverage. |
+| Reset | Full close/reopen at the configured daily UTC reset. Preserve the current default of 14:30 UTC and retry on subsequent five-minute runs if a safe pair cannot be opened. |
+| Funding | Apply each settled funding event once to each open position. Positive funding debits longs and credits shorts. |
+| Execution | Long entry at ask / exit at bid; short entry at bid / exit at ask, subject to valid displayed size. Keep existing mark fallbacks and warnings. |
+| Persistence | Keep SQLite state, idempotent candle/funding/snapshot handling, and GitHub Actions cache restoration. |
+| Reporting | Publish full rankings for eligible assets, open positions, equity/drawdown curves, funding/trade ledgers, and a universe file showing history counts and 62-observation eligibility status. |
+| Safety | Public market-data GET requests only. No account endpoints, live order endpoints, or trading credentials. |
 
-## API and data safeguards
+## New-market lifecycle
 
-1. **Market list:** GET /margin/markets is a non-paginated Perps catalogue. The application stores the whole response and classifies expiry explicitly.
-2. **Daily candles:** GET /margin/markets/{ticker}/candlesticks with period_interval=1440; missing close values remain missing. The first valid close sets the base and is not itself a return.
-3. **History coverage:** current schema has no documented per-market listing timestamp. Reports include the first available candle separately from listing time. Exact since-listing ranking cannot be certified until Kalshi exposes that field or an equivalent authoritative history source.
-4. **Funding:** GET /margin/funding_rates/historical is used for settled events. Apply each event once per open position; positive rates debit longs and credit shorts. Do not infer settlement intervals from a single asset's schedule.
-5. **Current marks:** prefer fresh liquidation/settlement mark fields, then a size-validated bid/ask midpoint. Ignore zero-size quotes and documented no-ask sentinels.
-6. **Contract eligibility:** expiration_ts excludes finite-expiry instruments even if marketed beside perps. No symbol/category list limits the universe.
-7. **Restart safety:** SQLite uniqueness constraints prevent duplicate candle, funding, snapshot and funding-application records. Serialize workflow runs with a concurrency group.
+1. Discover each newly listed no-expiry perpetual through the current full market catalogue. Do not hard-code the ticker universe or asset classes.
+2. Persist the instrument and begin syncing all available daily history from the available API history window.
+3. Include it in `market_universe.csv` immediately, with its current daily-equivalent return count and history-gate status.
+4. Keep it out of the Sortino ranking until it has at least 62 valid daily-equivalent return observations and a finite Sortino value.
+5. Once eligible, rank it alongside mature markets using all of its available valid history. No special new-listing bonus, penalty, or arbitrary asset-category filter is applied.
+6. On the next successful daily reset, it can become the single long or short if it ranks at the relevant extreme and is currently tradable.
 
-## Acceptance checks
+## Daily rebalance behavior
 
-- Repository visibility is public and the code lives on main.
-- Unit tests pass before the scheduled simulation runs.
-- The API catalogue is fetched without pagination and all no-expiry instruments appear in the universe report.
-- `PERP` versus `FUTURE` classification and finite-expiry exclusion are covered by tests.
-- At each daily reset the stored rankings cover every rankable active/no-halt market; selected side labels match the high/low tails.
-- An incomplete or one-sided book is not accepted.
-- Funding sign and exactly-once processing are tested.
-- Five-minute snapshot records are deduplicated by ticker/time bucket.
-- The simulation remains paper-only: no order-creation or account-writing API is called.
-- The output visibly states that first-candle coverage is a proxy where exact listing time is unavailable.
+1. Refresh the dynamic market catalogue and current marks.
+2. Synchronize historical candles under the existing six-hour history refresh interval; the decision uses only completed candles present in the database at the time of ranking.
+3. Build the current eligible ranking using the 62-return floor and the full available history.
+4. Filter candidates for active trading status, open session and valid current mark.
+5. Select the highest-ranked candidate for the long and the lowest-ranked candidate for the short.
+6. Close the prior portfolio first when reliable exit marks are available. This ensures positions opened under the former 20-observation / multi-position rule do not persist as if they passed the new strategy.
+7. If no eligible tradable pair exists, remain flat and retry on the next five-minute run. Never substitute a one-sided portfolio.
+8. Open one long and one short at approximately 50% of equity each. If either side cannot satisfy minimum-quantity or displayed-size constraints, reject the pair atomically and retry rather than opening one leg alone.
+9. Record rankings, selection, trade events, funding and equity. Update the successful-reset date only after both positions open successfully.
+
+## Reporting and audit requirements
+
+- `STATUS.md` must display the 62-observation threshold, one position per side, full-history Sortino semantics, number of markets passing the history gate, and current open positions.
+- `daily_rankings.csv` contains only instruments that pass history and Sortino validity gates, with actual observation count and selected side.
+- `market_universe.csv` continues to show every tracked catalogue item and now exposes the number of daily-equivalent return observations and the history gate result for each perpetual, including newly listed instruments that are still building history.
+- Keep existing equity and drawdown SVG charts, equity history, trade/funding ledgers and compressed snapshot history.
+- Preserve the explicit caveat that the public Perps schema does not expose a verified per-market listing timestamp; first-candle coverage must not be mislabeled as exact listing age.
+
+## Acceptance tests
+
+1. An instrument with 61 valid daily-equivalent returns is excluded.
+2. An instrument with exactly 62 valid returns is admitted.
+3. An instrument with more than 62 observations is ranked using the full sample, not the most recent 62 observations.
+4. Ranking selects exactly one highest-Sortino long and one lowest-Sortino short from the currently tradable eligible set.
+5. One or zero tradable candidates produces no new one-sided position.
+6. The prior portfolio is flattened at the reset before a new policy pair is opened, provided fresh exit marks are available.
+7. Opening remains atomic: minimum-quantity, quote-depth or stale-mark failure on either leg must not leave the other leg open.
+8. Each opened leg receives approximately 50% of equity; total target gross exposure remains 1.0x.
+9. Existing tests for daily-equivalent gap normalization, missing data, universe filtering, funding sign/idempotency and SVG reporting continue to pass.
+10. The GitHub Actions test workflow succeeds, and the repository remains paper-only.

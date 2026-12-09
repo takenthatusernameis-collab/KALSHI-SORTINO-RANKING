@@ -12,6 +12,7 @@ from sortino_paper import (
     apply_new_funding,
     candle_close,
     choose_ranked,
+    build_rankings,
     daily_returns,
     market_is_perpetual,
     open_positions,
@@ -97,15 +98,63 @@ class SortinoTests(unittest.TestCase):
         self.assertIsNone(bid_size)
         self.assertIsNone(ask_size)
 
-    def test_tail_selection_is_long_highest_and_short_lowest(self):
+    def test_single_pair_selection_uses_highest_and_lowest_sortino(self):
         ranked = [{"ticker": f"T{i}", "sortino": 10-i} for i in range(10)]
         current = {
             item["ticker"]: {"mark": Decimal("100"), "market": {"schedule": None}}
             for item in ranked
         }
-        longs, shorts = choose_ranked(ranked, Decimal("0.20"), current)
-        self.assertEqual([x["ticker"] for x in longs], ["T0", "T1"])
-        self.assertEqual([x["ticker"] for x in shorts], ["T9", "T8"])
+        longs, shorts = choose_ranked(ranked, current)
+        self.assertEqual([x["ticker"] for x in longs], ["T0"])
+        self.assertEqual([x["ticker"] for x in shorts], ["T9"])
+        self.assertEqual(len(longs), 1)
+        self.assertEqual(len(shorts), 1)
+
+    def test_single_pair_selection_requires_two_tradable_markets(self):
+        ranked = [{"ticker": "ONLY", "sortino": 1.0}]
+        current = {
+            "ONLY": {"mark": Decimal("100"), "market": {"schedule": None}}
+        }
+        longs, shorts = choose_ranked(ranked, current)
+        self.assertEqual(longs, [])
+        self.assertEqual(shorts, [])
+
+    def test_62_return_observation_gate_and_full_history_sample(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = PaperDatabase(Path(temp) / "history.sqlite3")
+            start_ts = 1_790_000_000
+            cutoff_ts = start_ts + 100 * 86400
+
+            def candles_for(return_count):
+                price = Decimal("100")
+                rows = []
+                for index in range(return_count + 1):
+                    if index:
+                        price *= Decimal("1.01") if index % 2 else Decimal("0.995")
+                    rows.append({
+                        "end_period_ts": start_ts + index * 86400,
+                        "price": {"close": str(price)},
+                    })
+                return rows
+
+            for ticker, return_count in (
+                ("NEW61PERP", 61),
+                ("NEW62PERP", 62),
+                ("MATURE80PERP", 80),
+            ):
+                db.upsert_market({"ticker": ticker, "status": "active"})
+                db.upsert_candles(ticker, candles_for(return_count), cutoff_ts)
+
+            ranked = build_rankings(db, [
+                {"ticker": "NEW61PERP"},
+                {"ticker": "NEW62PERP"},
+                {"ticker": "MATURE80PERP"},
+            ], cutoff_ts)
+            observations = {item["ticker"]: item["observations"] for item in ranked}
+            self.assertNotIn("NEW61PERP", observations)
+            self.assertEqual(observations["NEW62PERP"], 62)
+            self.assertEqual(observations["MATURE80PERP"], 80)
+            db.close()
 
 
 

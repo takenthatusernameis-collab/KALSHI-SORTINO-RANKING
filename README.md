@@ -6,8 +6,8 @@ A research-only, cross-sectional long/short strategy for Kalshi **no-expiry perp
 
 1. **Instrument discovery:** use the dedicated Kalshi Perps margin-market catalogue, not the binary prediction/event-market API. Retain every true `PERP` ticker across all asset classes; exclude rolling/dated instruments in the `FUTURE` ticker class, even where the catalogue omits `expiration_ts`. Continue listing all catalogue instruments in diagnostics, but only active, non-halted `PERP` contracts can enter a paper portfolio.
 2. **History:** collect daily candlesticks from the Perps launch window (June 2026) and retain the earliest returned candle, observed history coverage, and any listing timestamp explicitly supplied by the API.
-3. **Signal:** calculate daily-equivalent price returns and a lifetime-available-history Sortino ratio, with a zero daily minimum acceptable return. Rank the strongest long and weakest short using information available at the reset.
-4. **Paper portfolio:** 1x gross notional, 50% long and 50% short, equal dollar allocation within each side, and full daily close/reopen. Apply actual settled funding events to open paper positions.
+3. **Signal:** calculate daily-equivalent price returns and a cumulative lifetime-available-history Sortino ratio, with a zero daily minimum acceptable return. Require at least 62 valid daily-equivalent return observations before an asset can be ranked; then use its entire available valid history, not a 62-day rolling window.
+4. **Paper portfolio:** select exactly one highest-Sortino long and one lowest-Sortino short from the eligible, currently tradable universe. Maintain 1x gross notional, 50% long and 50% short, and full daily close/reopen. Apply actual settled funding events to open paper positions.
 5. **Operations and audit:** collect five-minute snapshots; persist holdings, marks, funding, trades, rankings and equity; run deterministic unit tests; export daily human-readable reports and a compressed five-minute snapshot ledger.
 
 ## Scope and instrument identity
@@ -28,8 +28,10 @@ The market catalogue is non-paginated. The workflow refreshes it at every five-m
 - **Return series:** completed daily candlestick trade closes. Missing/no-trade closes are not converted to zero and are not forward-filled. When consecutive valid daily closes are separated by a weekend/holiday closure, the close-to-close return is converted to a geometric per-calendar-day equivalent. Gaps longer than seven days are excluded as possible data discontinuities.
 - **Sortino:** arithmetic mean daily return above a 0% daily minimum acceptable return divided by downside deviation. Downside deviation is `sqrt(mean(min(daily_return, 0)^2))` across the full return sample.
 - A zero downside denominator is undefined and is not promoted to an artificial infinite score.
-- At least 20 valid daily-equivalent return observations are required by default. This is a history-sufficiency gate, not a symbol/asset-class restriction; younger contracts remain in the universe and become rankable when enough data exists.
-- At every daily reset, every eligible market is ranked by its available-history Sortino. The highest-ranked 10% are selected long and the lowest-ranked 10% short; at least one per side when at least two instruments are eligible. Long and short sides each receive 50% of equity, allocated equally across executable slots.
+- At least **62 valid daily-equivalent return observations** are required before a market can enter the Sortino ranking. Since the first valid daily close creates no return, this normally requires at least 63 usable daily closes. This is a history-sufficiency gate, not a symbol/asset-class restriction: newer contracts remain in the tracked universe and their observation counts are reported until they qualify.
+- Once qualified, each market's Sortino uses its **entire available valid history**. The 62-observation requirement is not a rolling-window length. Daily-equivalent returns across valid gaps up to seven days remain supported; missing closes are never fabricated.
+- At every daily reset, rank all eligible, currently tradable markets. Select exactly the single highest-ranked market long and the single lowest-ranked market short. If fewer than two suitable markets are available, do not open a one-sided portfolio. The existing book is flattened at reset when fresh exit marks are available; the engine retries on later five-minute runs until a valid pair can be opened.
+- No separate minimum-negative-return count is imposed by this strategy version; the explicit eligibility rule is 62 valid total daily-equivalent returns.
 - Only completed candle data returned by the exchange at decision time is used. A market that is closed at the reset is not opened merely to satisfy the rank.
 
 ### Critical lifetime-history qualification
@@ -41,7 +43,7 @@ Accordingly, the implemented signal is correctly labeled **lifetime available-hi
 ## Paper portfolio and execution assumptions
 
 - **Reset:** one full rebalance per UTC calendar date at 14:30 UTC by default (configurable via `PAPER_REBALANCE_UTC_TIME`). This provides time for daily bars to complete and, on weekdays, generally coincides with the active session for the listed stock/commodity products. The engine retries on subsequent five-minute runs if it cannot create both sides safely.
-- **Exposure:** 1.0x gross notional, no leverage. Long exposure targets 50% of equity and short exposure targets 50%.
+- **Exposure:** 1.0x gross notional, no leverage. The single long position targets 50% of equity and the single short position targets 50%.
 - **Entry/exit:** longs enter at displayed ask and exit at bid; shorts enter at bid and exit at ask. Displayed sizes are checked. When a valid quote is unavailable, the current mark is used and the report labels the fallback.
 - **Funding:** actual settled historical funding events are applied once per open position/event. Positive funding means longs pay shorts. Asset funding schedules vary, so the engine uses exchange timestamps rather than assuming a universal settlement interval.
 - **Fees:** no unverified fee schedule is invented; simulated exchange fees are zero by default and must be configured from a verified applicable schedule before interpreting results as net-of-fee performance.
@@ -70,8 +72,7 @@ python -m unittest discover -s tests -v
 | Variable | Default | Meaning |
 |---|---:|---|
 | `PAPER_INITIAL_EQUITY_USD` | `1000` | Initial simulated equity in USD |
-| `PAPER_MIN_HISTORY_RETURNS` | `20` | Minimum daily-equivalent return observations |
-| `PAPER_TAIL_FRACTION` | `0.10` | Fraction selected from each end of the ranking |
+| `PAPER_MIN_HISTORY_RETURNS` | `62` | Minimum daily-equivalent return observations; ranking uses the full available history |
 | `PAPER_REBALANCE_UTC_TIME` | `14:30` | Daily reset time in UTC |
 | `PAPER_DB_PATH` | `state/kalshi_sortino.sqlite3` | Local SQLite state path |
 | `KALSHI_API_BASE` | Production Perps API | API base override for compatible environments |
@@ -95,8 +96,8 @@ Created or refreshed under `reports/` on every successful five-minute workflow r
 - `drawdown_curve.svg` — peak-to-trough drawdown chart.
 - `equity_curve.csv` — complete timestamped NAV history, with one mark per successful workflow invocation (five-minute target schedule).
 - `trade_history.csv` — paper position opens/closes and funding cash flows.
-- `daily_rankings.csv` — ranked tickers, Sortino, sample size, rank and selected side.
-- `market_universe.csv` — tracked markets, expiry/status and history coverage.
+- `daily_rankings.csv` — eligible tickers only, cumulative Sortino, full observation count, rank and selected side (one long and one short).
+- `market_universe.csv` — tracked markets, expiry/status, observed daily-equivalent return count and whether each perpetual passes the 62-observation history gate.
 - `snapshots_YYYY-MM-DD.csv.gz` — compressed five-minute snapshot history for the previous completed UTC day.
 
 ## GitHub Actions
