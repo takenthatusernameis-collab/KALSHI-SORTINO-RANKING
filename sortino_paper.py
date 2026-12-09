@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import html
 import json
 import logging
 import math
@@ -810,6 +811,166 @@ def export_csv(path: Path, header: list[str], rows: Iterable[Iterable[Any]]) -> 
         writer.writerows(rows)
 
 
+def render_equity_curve_svg(rows: list[sqlite3.Row], initial_equity: Decimal) -> str:
+    """Create the human-readable SVG equity chart, following Trend Quality's report format."""
+    data = [(int(r["snapshot_ts"]), float(Decimal(r["equity"]))) for r in rows]
+    if not data:
+        return ('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" '
+                'viewBox="0 0 1200 300"><rect width="100%" height="100%" fill="#fff"/>'
+                '<text x="600" y="150" text-anchor="middle" font-family="Arial,sans-serif" '
+                'font-size="24" fill="#555">Waiting for the first paper equity observation</text></svg>')
+
+    left, right, top, bottom = 112.0, 1145.0, 92.0, 388.0
+    values = [value for _, value in data] + [float(initial_equity)]
+    low, high = min(values), max(values)
+    span = max(high - low, abs(high) * 0.02, 0.01)
+    low -= span * 0.12
+    high += span * 0.12
+
+    def x_at(i: int) -> float:
+        return (left + right) / 2 if len(data) == 1 else left + (right-left) * i/(len(data)-1)
+
+    def y_at(value: float) -> float:
+        return bottom - (value-low)/(high-low)*(bottom-top)
+
+    points = [(x_at(i), y_at(value)) for i, (_, value) in enumerate(data)]
+    path = " ".join(f"{x:.2f},{y:.2f}" for x, y in points)
+    first_ts, first_value = data[0]
+    last_ts, last_value = data[-1]
+    first_x, first_y = points[0]
+    last_x, last_y = points[-1]
+    initial_y = y_at(float(initial_equity))
+    pieces = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" '
+        'viewBox="0 0 1200 480" role="img" aria-labelledby="chart-title chart-desc">',
+        '<title id="chart-title">Kalshi Sortino Paper Portfolio — Equity Curve</title>',
+        f'<desc id="chart-desc">Paper NAV from {html.escape(iso_utc(first_ts))} '
+        f'to {html.escape(iso_utc(last_ts))}; start equity {first_value:.6f} USD, '
+        f'latest equity {last_value:.6f} USD; {len(data)} observations.</desc>',
+        '<rect width="100%" height="100%" fill="#fff"/>',
+        '<g font-family="Arial, sans-serif" fill="#222">',
+        '<text x="600" y="34" font-size="25" font-weight="bold" text-anchor="middle">'
+        'Kalshi Sortino Paper Portfolio — Equity Curve</text>',
+        '<text x="600" y="61" font-size="16" fill="#666" text-anchor="middle">'
+        'Five-minute marked NAV · lifetime Sortino selection · paper only · no live orders</text>',
+    ]
+    for i in range(5):
+        frac = i / 4
+        value = high - (high-low)*frac
+        y = top + (bottom-top)*frac
+        pieces.extend([
+            f'<line x1="{left:.0f}" y1="{y:.2f}" x2="{right:.0f}" y2="{y:.2f}" stroke="#e5e7eb"/>',
+            f'<text x="{left-12:.0f}" y="{y+5:.2f}" text-anchor="end" font-size="15" fill="#555">'
+            f'{value:,.4f} USD</text>',
+        ])
+    pieces.extend([
+        f'<line x1="{left:.0f}" y1="{top:.0f}" x2="{left:.0f}" y2="{bottom:.0f}" stroke="#666"/>',
+        f'<line x1="{left:.0f}" y1="{bottom:.0f}" x2="{right:.0f}" y2="{bottom:.0f}" stroke="#666"/>',
+        f'<line x1="{left:.0f}" y1="{initial_y:.2f}" x2="{right:.0f}" y2="{initial_y:.2f}" '
+        'stroke="#a66b12" stroke-width="1.6" stroke-dasharray="7 5"/>',
+        f'<text x="{right-8:.0f}" y="{initial_y-9:.2f}" text-anchor="end" font-size="14" fill="#8a560e">'
+        f'Initial capital: {initial_equity:.2f} USD</text>',
+    ])
+    if len(points) > 1:
+        area = f"{first_x:.2f},{bottom:.0f} {path} {last_x:.2f},{bottom:.0f}"
+        pieces.append(f'<polygon points="{area}" fill="#2563eb" opacity="0.10"/>')
+        pieces.append(f'<polyline points="{path}" fill="none" stroke="#2563eb" stroke-width="3.2" '
+                      'stroke-linejoin="round" stroke-linecap="round"/>')
+    else:
+        pieces.append(f'<circle cx="{first_x:.2f}" cy="{first_y:.2f}" r="5" fill="#2563eb"/>')
+    pieces.extend([
+        f'<circle cx="{first_x:.2f}" cy="{first_y:.2f}" r="4.5" fill="#2563eb"/>',
+        f'<circle cx="{last_x:.2f}" cy="{last_y:.2f}" r="4.5" fill="#2563eb"/>',
+        f'<text x="{left:.0f}" y="84" font-size="16" fill="#333">Start: {first_value:.4f} USD</text>',
+        f'<text x="{right:.0f}" y="84" text-anchor="end" font-size="16" fill="#333">'
+        f'Latest: {last_value:.4f} USD</text>',
+    ])
+    label_indexes = sorted(set((0, (len(data)-1)//2, len(data)-1)))
+    for i in label_indexes:
+        ts = data[i][0]
+        x = x_at(i)
+        anchor = "start" if i == 0 else "end" if i == len(data)-1 else "middle"
+        date_label = datetime.fromtimestamp(ts, UTC).strftime("%Y-%m-%d")
+        time_label = datetime.fromtimestamp(ts, UTC).strftime("%H:%M:%S UTC")
+        pieces.append(f'<text x="{x:.2f}" y="432" text-anchor="{anchor}" font-size="16" '
+                      f'font-weight="bold" fill="#444">{date_label}</text>')
+        pieces.append(f'<text x="{x:.2f}" y="455" text-anchor="{anchor}" font-size="14" '
+                      f'fill="#555">{time_label}</text>')
+    pieces.extend([
+        f'<text x="{right:.0f}" y="475" text-anchor="end" font-size="13" fill="#777">'
+        f'{len(data):,} observations · five-minute paper marks · USD</text>',
+        '</g></svg>',
+    ])
+    return "".join(pieces)
+
+
+def render_drawdown_curve_svg(rows: list[sqlite3.Row], initial_equity: Decimal) -> str:
+    """Create a peak-to-trough drawdown chart from stored NAV marks."""
+    peak = initial_equity
+    data = []
+    for row in rows:
+        value = Decimal(row["equity"])
+        peak = max(peak, value)
+        dd = (value/peak - Decimal(1))*Decimal(100) if peak else Decimal(0)
+        data.append((int(row["snapshot_ts"]), float(dd)))
+    if not data:
+        return ('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" '
+                'viewBox="0 0 1200 280"><rect width="100%" height="100%" fill="#fff"/>'
+                '<text x="600" y="145" text-anchor="middle" font-family="Arial,sans-serif" '
+                'font-size="22" fill="#555">No drawdown observations yet</text></svg>')
+
+    left, right, top, bottom = 112.0, 1145.0, 72.0, 246.0
+    worst = min(value for _, value in data)
+    lower = min(worst * 1.12, -0.5)
+    upper = 0.25
+
+    def x_at(i: int) -> float:
+        return (left+right)/2 if len(data) == 1 else left+(right-left)*i/(len(data)-1)
+
+    def y_at(value: float) -> float:
+        return bottom-(value-lower)/(upper-lower)*(bottom-top)
+
+    points = [(x_at(i), y_at(value)) for i, (_, value) in enumerate(data)]
+    path = " ".join(f"{x:.2f},{y:.2f}" for x,y in points)
+    zero_y = y_at(0.0)
+    pieces = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" '
+        'viewBox="0 0 1200 320" role="img" aria-labelledby="dd-title dd-desc">',
+        '<title id="dd-title">Kalshi Sortino Paper Portfolio — Drawdown</title>',
+        f'<desc id="dd-desc">Maximum observed drawdown {worst:.3f}% across {len(data)} equity observations.</desc>',
+        '<rect width="100%" height="100%" fill="#fff"/>',
+        '<g font-family="Arial, sans-serif" fill="#222">',
+        '<text x="600" y="30" font-size="22" font-weight="bold" text-anchor="middle">'
+        'Kalshi Sortino Paper Portfolio — Drawdown</text>',
+    ]
+    for i in range(5):
+        frac = i/4
+        value = upper-(upper-lower)*frac
+        y = top+(bottom-top)*frac
+        pieces.extend([
+            f'<line x1="{left:.0f}" y1="{y:.2f}" x2="{right:.0f}" y2="{y:.2f}" stroke="#e5e7eb"/>',
+            f'<text x="{left-12:.0f}" y="{y+5:.2f}" text-anchor="end" font-size="14" fill="#555">'
+            f'{value:.2f}%</text>',
+        ])
+    pieces.extend([
+        f'<line x1="{left:.0f}" y1="{top:.0f}" x2="{left:.0f}" y2="{bottom:.0f}" stroke="#666"/>',
+        f'<line x1="{left:.0f}" y1="{bottom:.0f}" x2="{right:.0f}" y2="{bottom:.0f}" stroke="#666"/>',
+    ])
+    if len(points) > 1:
+        area = f"{points[0][0]:.2f},{zero_y:.2f} {path} {points[-1][0]:.2f},{zero_y:.2f}"
+        pieces.append(f'<polygon points="{area}" fill="#b91c1c" opacity="0.10"/>')
+        pieces.append(f'<polyline points="{path}" fill="none" stroke="#b91c1c" stroke-width="2.8" '
+                      'stroke-linejoin="round" stroke-linecap="round"/>')
+    else:
+        pieces.append(f'<circle cx="{points[0][0]:.2f}" cy="{points[0][1]:.2f}" r="4.5" fill="#b91c1c"/>')
+    pieces.extend([
+        f'<text x="{right:.0f}" y="290" text-anchor="end" font-size="14" fill="#666">'
+        f'Maximum observed drawdown: {worst:.3f}% · {len(data):,} observations</text>',
+        '</g></svg>',
+    ])
+    return "".join(pieces)
+
+
 def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
                    perpetual_count: int, active_count: int, warnings: list[str]) -> None:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -817,12 +978,19 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
     equity_rows = con.execute("""
         SELECT snapshot_ts,cash,unrealized_pnl,equity,long_exposure,short_exposure,net_exposure
         FROM equity_curve ORDER BY snapshot_ts
-    """)
+    """).fetchall()
     export_csv(REPORTS_DIR / "equity_curve.csv",
         ["timestamp_utc","cash_usd","unrealized_pnl_usd","equity_usd",
          "long_exposure_usd","short_exposure_usd","net_exposure_usd"],
         ([iso_utc(r["snapshot_ts"]),r["cash"],r["unrealized_pnl"],r["equity"],
           r["long_exposure"],r["short_exposure"],r["net_exposure"]] for r in equity_rows))
+    initial_equity = Decimal(db.get_meta("initial_equity_usd", str(INITIAL_EQUITY)))
+    (REPORTS_DIR / "equity_curve.svg").write_text(
+        render_equity_curve_svg(equity_rows, initial_equity), encoding="utf-8"
+    )
+    (REPORTS_DIR / "drawdown_curve.svg").write_text(
+        render_drawdown_curve_svg(equity_rows, initial_equity), encoding="utf-8"
+    )
 
     trade_rows = con.execute("""
         SELECT event_ts,event,ticker,side,quantity,price,notional,pnl,position_id,note
@@ -891,16 +1059,19 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
     """, (day_start, day_start + 86400)).fetchall()
     if snapshot_rows:
         path = REPORTS_DIR / f"snapshots_{previous_day.isoformat()}.csv.gz"
-        with gzip.open(path, "wt", newline="", encoding="utf-8") as handle:
-            writer = csv.writer(handle)
-            writer.writerow(["ticker","bucket_utc","snapshot_utc","status","mark_price",
-                             "mark_source","bid","ask","bid_size","ask_size","market_open"])
-            for r in snapshot_rows:
-                writer.writerow([r["ticker"],iso_utc(r["bucket_ts"]),iso_utc(r["snapshot_ts"]),
-                    r["status"],r["mark_price"],r["mark_source"],r["bid"],r["ask"],
-                    r["bid_size"],r["ask_size"],r["market_open"]])
+        # Yesterday's UTC bucket set is complete; write this archive once, not
+        # on every five-minute invocation.
+        if not path.exists():
+            with gzip.open(path, "wt", newline="", encoding="utf-8") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["ticker","bucket_utc","snapshot_utc","status","mark_price",
+                                 "mark_source","bid","ask","bid_size","ask_size","market_open"])
+                for r in snapshot_rows:
+                    writer.writerow([r["ticker"],iso_utc(r["bucket_ts"]),iso_utc(r["snapshot_ts"]),
+                        r["status"],r["mark_price"],r["mark_source"],r["bid"],r["ask"],
+                        r["bid_size"],r["ask_size"],r["market_open"]])
 
-    latest = con.execute("SELECT * FROM equity_curve ORDER BY snapshot_ts DESC LIMIT 1").fetchone()
+    latest = equity_rows[-1] if equity_rows else None
     positions = db.open_positions()
     lines = [
         "# Kalshi Sortino Paper Simulation — STATUS", "",
@@ -915,14 +1086,44 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
         f"- Initial paper equity (USD): {db.get_meta('initial_equity_usd',str(INITIAL_EQUITY))}",
     ]
     if latest:
+        current_equity = Decimal(latest["equity"])
+        total_return_pct = (current_equity / initial_equity - Decimal(1)) * Decimal(100) if initial_equity else Decimal(0)
+        running_peak = initial_equity
+        maximum_drawdown_pct = Decimal(0)
+        for row in equity_rows:
+            observed = Decimal(row["equity"])
+            running_peak = max(running_peak, observed)
+            if running_peak > 0:
+                maximum_drawdown_pct = min(
+                    maximum_drawdown_pct,
+                    (observed / running_peak - Decimal(1)) * Decimal(100),
+                )
         lines += [
-            f"- Latest marked equity (USD): {latest['equity']}",
-            f"- Cash (USD): {latest['cash']}",
-            f"- Unrealized P&L (USD): {latest['unrealized_pnl']}",
-            f"- Long exposure (USD): {latest['long_exposure']}",
-            f"- Short exposure (USD): {latest['short_exposure']}",
-            f"- Net exposure (USD): {latest['net_exposure']}",
+            f"- Latest marked equity (USD): {current_equity:.8f}",
+            f"- Total return since initial capital: {total_return_pct:+.4f}%",
+            f"- Cash (USD): {Decimal(latest['cash']):.8f}",
+            f"- Unrealized P&L (USD): {Decimal(latest['unrealized_pnl']):+.8f}",
+            f"- Long exposure (USD): {Decimal(latest['long_exposure']):.8f}",
+            f"- Short exposure (USD): {Decimal(latest['short_exposure']):.8f}",
+            f"- Net exposure (USD): {Decimal(latest['net_exposure']):+.8f}",
+            f"- Maximum observed drawdown: {maximum_drawdown_pct:.4f}%",
+            f"- Equity observations: {len(equity_rows)}",
+            f"- Equity history start: {iso_utc(equity_rows[0]['snapshot_ts'])}",
+            f"- Latest equity mark: {iso_utc(latest['snapshot_ts'])}",
         ]
+    lines += [
+        "",
+        "## Equity curve",
+        "",
+        "![Kalshi Sortino paper equity curve](equity_curve.svg)",
+        "",
+        "[Full five-minute equity history](equity_curve.csv)",
+        "",
+        "## Drawdown",
+        "",
+        "![Kalshi Sortino paper drawdown](drawdown_curve.svg)",
+        "",
+    ]
     lines += ["", "## Current paper positions", "",
               "| Ticker | Side | Quantity | Entry price | Entry time (UTC) |",
               "|---|---:|---:|---:|---|"]
@@ -1002,12 +1203,12 @@ def run_once() -> int:
             db.get_meta("last_ranked_count", "n/a"), len(db.open_positions()),
             equity["equity"], funding_count, status,
         )
-        export_on_push = os.getenv("EXPORT_REPORTS_ON_PUSH", "").lower() == "true"
-        if did_rebalance or export_on_push:
-            export_reports(
-                db, now_ts, len(all_markets), len(perpetual_markets),
-                len(active_perpetuals), warnings,
-            )
+        # Refresh the human-readable ledger on every five-minute invocation,
+        # not only at the daily reset. The workflow commits these files to main.
+        export_reports(
+            db, now_ts, len(all_markets), len(perpetual_markets),
+            len(active_perpetuals), warnings,
+        )
         return 0
     finally:
         client.close()
