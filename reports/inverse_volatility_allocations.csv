@@ -1,1 +1,2 @@
 rebalance_date_utc,long_ticker,short_ticker,long_daily_volatility,short_daily_volatility,long_weight,short_weight,raw_leverage,leverage_used,equal_exposure_target_daily_volatility,inverse_path_estimated_daily_volatility,common_return_observations,leverage_capped
+2026-12-09,KXVVVPERP,KXUNIPERP,0.061255708259283996,0.04749565619912227,0.4367361865817119,0.5632638134182881,1.0409249044196902,1.0409249044196902,0.02761514649509181,0.027615146495091808,62,0
