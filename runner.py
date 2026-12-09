@@ -7,10 +7,12 @@ checks before the scheduled workflow invokes the engine.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import os
 from decimal import Decimal, ROUND_DOWN
 from typing import Any
 
 import sortino_paper as core
+import paired_portfolios as paired
 
 
 def daily_returns(candles, cutoff_ts=None):
@@ -152,8 +154,21 @@ def market_is_perpetual(market: dict[str, Any]) -> bool:
     return ticker.endswith("PERP") and market.get("expiration_ts") in (None, "")
 
 
+DAILY_CLOSE_UTC = os.getenv("PAPER_DAILY_CLOSE_UTC_TIME", os.getenv("PAPER_REBALANCE_UTC_TIME", "05:00"))
+
+
+def scheduled_daily_decision_due(now: datetime, event_name: str | None = None) -> bool:
+    """Only the first scheduled snapshot at/after the daily-close cutoff may decide."""
+    event = os.getenv("GITHUB_EVENT_NAME") if event_name is None else event_name
+    if event not in (None, "", "schedule"):
+        return False
+    return core.utc_rebalance_due(now)
+
+
 def configure():
-    # Refresh the daily history several times per day; data remains idempotent.
+    # Daily close is a chosen UTC decision cutoff. The 5-minute cron starts at :02,
+    # so its first scheduled snapshot after 05:00 UTC is normally 05:02 UTC.
+    core.REBALANCE_UTC = DAILY_CLOSE_UTC
     core.HISTORY_SYNC_SECONDS = 6 * 60 * 60
     core.market_is_perpetual = market_is_perpetual
     core.daily_returns = daily_returns
@@ -164,5 +179,116 @@ def configure():
 configure()
 
 
+def run_once() -> int:
+    """Capture one shared snapshot and advance both isolated paper portfolios."""
+    import logging
+
+    logging.basicConfig(
+        level=os.getenv("LOG_LEVEL", "INFO"),
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    now = core.now_utc()
+    now_ts = core.epoch(now)
+    bucket_ts = now_ts // core.SNAPSHOT_SECONDS * core.SNAPSHOT_SECONDS
+    db = core.PaperDatabase(core.DB_PATH)
+    paired.ensure_schema(db)
+    client = core.KalshiPerpsClient()
+    warnings: list[str] = []
+    try:
+        all_markets = client.list_markets()
+        for market in all_markets:
+            db.upsert_market(market)
+        perpetual_markets = [m for m in all_markets if market_is_perpetual(m)]
+        active_perpetuals = [m for m in perpetual_markets if core.market_is_active(m)]
+        current: dict[str, dict[str, Any]] = {}
+        snapshot_mark_count = 0
+        for market in perpetual_markets:
+            ticker = str(market.get("ticker", ""))
+            if not ticker:
+                continue
+            mark, source = core.mark_from_market(market, now_ts)
+            current[ticker] = {"market": market, "mark": mark, "mark_source": source}
+            db.record_snapshot(ticker, bucket_ts, now_ts, market, mark, source)
+            if mark is not None:
+                snapshot_mark_count += 1
+
+        warnings.extend(sync_historical_data(client, db, perpetual_markets, now_ts))
+        equal_funding_count = core.apply_new_funding(db)
+        inverse_funding_count = paired.apply_funding(db)
+
+        today_utc = now.astimezone(timezone.utc).date().isoformat()
+        last_rebalance_date = db.get_meta("last_rebalance_date")
+        event_name = os.getenv("GITHUB_EVENT_NAME")
+        decision_allowed = scheduled_daily_decision_due(now, event_name)
+        did_rebalance = False
+        if decision_allowed:
+            ranked = core.build_rankings(db, active_perpetuals, now_ts)
+            longs, shorts = core.choose_ranked(ranked, current)
+            if last_rebalance_date != today_utc:
+                did_rebalance, status = core.perform_daily_rebalance(
+                    db, active_perpetuals, current, now
+                )
+            else:
+                status = "already_rebalanced_today"
+            # Retry the inverse path independently if a previous scheduled
+            # attempt completed the equal path but not the parallel path.
+            if db.get_meta("inverse_last_rebalance_date") != today_utc:
+                inverse_success, inverse_status = paired.rebalance_inverse_volatility(
+                    db, longs, shorts, current, now
+                )
+            else:
+                inverse_success = False
+                inverse_status = "inverse_already_rebalanced_today"
+        elif event_name not in (None, "", "schedule"):
+            status = f"daily_decision_skipped_non_schedule_event:{event_name}"
+            inverse_status = status
+        elif last_rebalance_date == today_utc:
+            status = "already_rebalanced_today"
+            inverse_status = (
+                "inverse_already_rebalanced_today"
+                if db.get_meta("inverse_last_rebalance_date") == today_utc
+                else "inverse_waiting_for_next_scheduled_snapshot"
+            )
+        else:
+            status = f"waiting_for_first_scheduled_snapshot_at_or_after_{DAILY_CLOSE_UTC}_UTC"
+            inverse_status = status
+
+        equal_equity = db.equity_mark(current)
+        db.record_equity(now_ts, equal_equity)
+        inverse_equity = paired.equity_mark(db, current)
+        paired.record_equity(db, now_ts, inverse_equity)
+        db.set_meta("last_run_ts", now_ts)
+        db.set_meta("last_run_status", status)
+        db.set_meta("inverse_last_run_status", inverse_status)
+        db.set_meta("last_catalogue_count", len(all_markets))
+        db.set_meta("last_perpetual_count", len(perpetual_markets))
+        db.set_meta("last_active_perpetual_count", len(active_perpetuals))
+        db.set_meta("last_snapshot_mark_count", snapshot_mark_count)
+        db.set_meta("last_funding_events_applied", equal_funding_count)
+        db.set_meta("inverse_last_funding_events_applied", inverse_funding_count)
+        db.connection.commit()
+        core.LOG.info(
+            "run=%s event=%s catalogue=%d perpetual=%d active=%d marked=%d rankable=%s "
+            "equal_positions=%d inverse_positions=%d equal_equity=%s inverse_equity=%s "
+            "funding_equal=%d funding_inverse=%d decision=%s inverse_decision=%s",
+            core.iso_utc(now_ts), event_name or "local", len(all_markets),
+            len(perpetual_markets), len(active_perpetuals), snapshot_mark_count,
+            db.get_meta("last_ranked_count", "n/a"), len(db.open_positions()),
+            len(paired.open_positions_for_path(db)), equal_equity["equity"],
+            inverse_equity["equity"], equal_funding_count, inverse_funding_count,
+            status, inverse_status,
+        )
+        core.export_reports(
+            db, now_ts, len(all_markets), len(perpetual_markets),
+            len(active_perpetuals), warnings,
+        )
+        paired.export_reports(db, now_ts)
+        return 0
+    finally:
+        client.close()
+        db.close()
+
+
+
 if __name__ == "__main__":
-    raise SystemExit(core.run_once())
+    raise SystemExit(run_once())
