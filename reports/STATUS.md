@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-09T04:58:53+00:00
+- Last report generated: 2026-12-09T04:59:11+00:00
 - Last successful daily reset (UTC): 2026-12-08
 - Total margin markets in API catalogue: 145
 - True no-expiry PERP contracts tracked: 139
@@ -15,17 +15,17 @@
 - Open paper positions: 16
 - Initial paper equity (USD): 1000
 - Existing positions predate the current 62-observation / one-per-side policy; they will be flattened at the next daily reset attempt when fresh exit marks are available.
-- Latest marked equity (USD): 1005.35361247
-- Total return since initial capital: +0.5354%
+- Latest marked equity (USD): 1005.34456799
+- Total return since initial capital: +0.5345%
 - Cash (USD): 1000.00221000
-- Unrealized P&L (USD): +5.35140247
-- Long exposure (USD): 500.55061137
-- Short exposure (USD): 495.19921065
-- Net exposure (USD): +5.35140072
+- Unrealized P&L (USD): +5.34235799
+- Long exposure (USD): 500.54804968
+- Short exposure (USD): 495.20569344
+- Net exposure (USD): +5.34235624
 - Maximum observed drawdown: -0.0663%
-- Equity observations: 15
+- Equity observations: 16
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-09T04:58:53+00:00
+- Latest equity mark: 2026-12-09T04:59:11+00:00
 
 ## Equity curve
 
