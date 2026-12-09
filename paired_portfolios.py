@@ -176,7 +176,6 @@ def _inverse_cash(db: core.PaperDatabase) -> Decimal:
     value = db.get_meta("inverse_cash_usd")
     if value is None:
         initial = Decimal(db.get_meta("initial_equity_usd", str(core.INITIAL_EQUITY)))
-    inverse_initial = Decimal(db.get_meta("inverse_initial_equity_usd", str(initial)))
         db.set_meta("inverse_cash_usd", initial)
         db.set_meta("inverse_initial_equity_usd", initial)
         db.connection.commit()
@@ -843,6 +842,7 @@ def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
     equal_rows = _rows(db, "SELECT * FROM equity_curve ORDER BY snapshot_ts")
     inverse_rows = _rows(db, "SELECT * FROM inverse_equity_curve ORDER BY snapshot_ts")
     initial = Decimal(db.get_meta("initial_equity_usd", str(core.INITIAL_EQUITY)))
+    inverse_initial = Decimal(db.get_meta("inverse_initial_equity_usd", str(initial)))
 
     equal_by_ts = {int(r["snapshot_ts"]): r for r in equal_rows}
     inverse_by_ts = {int(r["snapshot_ts"]): r for r in inverse_rows}
