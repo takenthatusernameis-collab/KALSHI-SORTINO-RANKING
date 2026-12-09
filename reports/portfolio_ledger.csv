@@ -99,3 +99,5 @@ timestamp_utc,event_type,strategy_path,ticker,side,quantity,price_usd,notional_u
 2026-12-09T06:53:00+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1000,3.0834,1003.0834,453.7728,582.7206,-128.9478,,,five_minute_snapshot
 2026-12-09T06:54:43+00:00,EQUITY,equal_exposure,,,,,,1003.468203583547344900041892,4.0894,1007.557603583547344900041892,502.2406,499.5012,2.7394,,,five_minute_snapshot
 2026-12-09T06:54:43+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1000,4.2242,1004.2242,454.9444,582.7514,-127.8070,,,five_minute_snapshot
+2026-12-09T07:42:32+00:00,EQUITY,equal_exposure,,,,,,1003.468203583547344900041892,10.3872,1013.855403583547344900041892,516.7356,507.6984,9.0372,,,five_minute_snapshot
+2026-12-09T07:42:32+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1000,7.7908,1007.7908,468.0744,592.3148,-124.2404,,,five_minute_snapshot

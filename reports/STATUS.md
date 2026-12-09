@@ -1,30 +1,32 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-09T06:54:43+00:00
+- Last report generated: 2026-12-09T07:42:32+00:00
 - Last successful daily reset (UTC): 2026-12-09
 - Total margin markets in API catalogue: 145
 - True no-expiry PERP contracts tracked: 139
 - Non-perpetual futures excluded from ranking: 6
 - Active, non-halted PERP contracts: 136
 - PERP contracts passing the Sortino history gate: 23
-- Minimum daily-equivalent return observations: 62
+- Rolling Sortino lookback: latest 63 valid daily-equivalent return observations
+- Minimum daily-equivalent return observations for ranking: 63
 - Positions selected per side: 1
-- Sortino sample: full available valid history (not a rolling 62-day window)
+- Current configured ranking policy (next eligible daily decision): rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short
 - Policy used at last successful reset: cumulative available-history Sortino; at least 62 valid daily-equivalent returns; one long and one short
 - Rankable PERP markets at last reset: 23
 - Open paper positions: 2
 - Initial paper equity (USD): 1000
-- Latest marked equity (USD): 1007.55760358
-- Total return since initial capital: +0.7558%
+- Existing positions predate the current rolling 63-return / one-per-side policy; they will be flattened at the next daily reset attempt when fresh exit marks are available.
+- Latest marked equity (USD): 1013.85540358
+- Total return since initial capital: +1.3855%
 - Cash (USD): 1003.46820358
-- Unrealized P&L (USD): +4.08940000
-- Long exposure (USD): 502.24060000
-- Short exposure (USD): 499.50120000
-- Net exposure (USD): +2.73940000
+- Unrealized P&L (USD): +10.38720000
+- Long exposure (USD): 516.73560000
+- Short exposure (USD): 507.69840000
+- Net exposure (USD): +9.03720000
 - Maximum observed drawdown: -0.2538%
-- Equity observations: 32
+- Equity observations: 33
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-09T06:54:43+00:00
+- Latest equity mark: 2026-12-09T07:42:32+00:00
 
 ## Equity curve
 
@@ -48,9 +50,9 @@
 
 - None in the latest run.
 
-## Lifetime-history qualification
+## History-coverage qualification
 
-The current public Perps API schema does not expose a per-market listing timestamp. Sortino therefore uses the earliest available daily candle and is labeled **lifetime available-history Sortino**, not a verified exact since-listing statistic. See README.
+The current public Perps API schema does not expose a per-market listing timestamp. The earliest returned candle is therefore a coverage boundary, not a verified listing date. This does not extend the Sortino sample: each score uses only the latest 63 valid daily-equivalent return observations, and older returns are excluded.
 
 Paper-only. This program does not submit orders.
 
@@ -66,8 +68,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1007.557604 | +0.7558% | 2 |
-| Inverse volatility, risk-matched | 1004.224200 | +0.4224% | 2 |
+| Equal exposure (50% long / 50% short) | 1013.855404 | +1.3855% | 2 |
+| Inverse volatility, risk-matched | 1007.790800 | +0.7791% | 2 |
 
 - Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
 - Last equal-exposure decision: 2026-12-09; status: daily_decision_skipped_non_decision_event:push.
