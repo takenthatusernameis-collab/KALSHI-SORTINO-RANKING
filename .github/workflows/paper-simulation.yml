@@ -31,6 +31,7 @@ jobs:
       PAPER_DAILY_CLOSE_UTC_TIME: "05:00"
       PAPER_COMMIT_DECISION_TRIGGER: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[paper-daily-decision]') && 'true' || 'false' }}
       PAPER_RESET_DAILY_DECISIONS: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[paper-daily-decision]') && 'true' || 'false' }}
+      PAPER_DAILY_DECISION_TRIGGER_SHA: ${{ github.sha }}
     steps:
       - name: Configure Git for repository object format
         run: git config --global init.defaultObjectFormat sha256
@@ -89,6 +90,20 @@ jobs:
             exit 0
           fi
           git commit -m "Update Kalshi Sortino paper simulation reports"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+          # External commits may arrive between fetch and push. Retry a clean
+          # fetch/rebase/push cycle instead of losing a valid paper report.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "Report commit could not be rebased cleanly onto main." >&2
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "main advanced during report push; retry $attempt/5"
+            sleep $((attempt * 2))
+          done
+          echo "Unable to push report commit after five attempts." >&2
+          exit 1
