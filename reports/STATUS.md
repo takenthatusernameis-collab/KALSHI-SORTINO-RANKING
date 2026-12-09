@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-09T05:55:34+00:00
+- Last report generated: 2026-12-09T06:03:41+00:00
 - Last successful daily reset (UTC): 2026-12-08
 - Total margin markets in API catalogue: 145
 - True no-expiry PERP contracts tracked: 139
@@ -15,17 +15,17 @@
 - Open paper positions: 16
 - Initial paper equity (USD): 1000
 - Existing positions predate the current 62-observation / one-per-side policy; they will be flattened at the next daily reset attempt when fresh exit marks are available.
-- Latest marked equity (USD): 1004.43409304
-- Total return since initial capital: +0.4434%
+- Latest marked equity (USD): 1004.11826398
+- Total return since initial capital: +0.4118%
 - Cash (USD): 1000.00221000
-- Unrealized P&L (USD): +4.43188304
-- Long exposure (USD): 500.02176322
-- Short exposure (USD): 495.58988194
-- Net exposure (USD): +4.43188129
-- Maximum observed drawdown: -0.0996%
-- Equity observations: 18
+- Unrealized P&L (USD): +4.11605398
+- Long exposure (USD): 499.96392056
+- Short exposure (USD): 495.84786834
+- Net exposure (USD): +4.11605223
+- Maximum observed drawdown: -0.1310%
+- Equity observations: 19
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-09T05:55:34+00:00
+- Latest equity mark: 2026-12-09T06:03:41+00:00
 
 ## Equity curve
 
@@ -73,9 +73,13 @@ Paper-only. This program does not submit orders.
 
 Both paths use the same daily Sortino-selected long and short contracts and the same five-minute market snapshots.
 
+- 05:00 UTC is an operator-chosen daily decision cutoff, not an exchange-published official candle-close time. The cron normally first snapshots after it at 05:02 UTC.
+- The equal-exposure series preserves its legacy eight-per-side history for audit. Its observations before the first successful 62-return / one-per-side reset are not results of the new one-pair policy. Use the first successful new-policy reset as the start of the head-to-head comparison.
+- The inverse-volatility path starts with its own initial equity when activated; no pre-activation inverse-volatility performance is fabricated.
+
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1004.434093 | +0.4434% | 16 |
+| Equal exposure (50% long / 50% short) | 1004.118264 | +0.4118% | 16 |
 | Inverse volatility, risk-matched | 1000.000000 | +0.0000% | 0 |
 
 - Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
