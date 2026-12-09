@@ -1114,6 +1114,11 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
         f"- Open paper positions: {len(positions)}",
         f"- Initial paper equity (USD): {db.get_meta('initial_equity_usd',str(INITIAL_EQUITY))}",
     ]
+    if positions and db.get_meta("last_rebalance_policy") != PORTFOLIO_POLICY:
+        lines.append(
+            "- Existing positions predate the current 62-observation / one-per-side policy; "
+            "they will be flattened at the next daily reset attempt when fresh exit marks are available."
+        )
     if latest:
         current_equity = Decimal(latest["equity"])
         total_return_pct = (current_equity / initial_equity - Decimal(1)) * Decimal(100) if initial_equity else Decimal(0)

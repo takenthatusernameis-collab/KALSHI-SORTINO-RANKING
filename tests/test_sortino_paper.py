@@ -18,6 +18,7 @@ from sortino_paper import (
     open_positions,
     parse_timestamp,
     sortino_ratio,
+    perform_daily_rebalance,
     render_equity_curve_svg,
     render_drawdown_curve_svg,
     utc_rebalance_due,
@@ -189,6 +190,49 @@ class HumanReadableCurveTests(unittest.TestCase):
         root = ElementTree.fromstring(svg)
         self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
         self.assertIn("1 observations", svg)
+
+
+
+class DailyRebalanceTests(unittest.TestCase):
+    def test_legacy_positions_are_flattened_when_no_eligible_pair_exists(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = PaperDatabase(Path(temp) / "rebalance.sqlite3")
+            db.set_cash(Decimal("1000"))
+            now = datetime(2026, 12, 9, 15, 0, tzinfo=timezone.utc)
+            now_ts = int(now.timestamp())
+            db.connection.execute("""
+                INSERT INTO positions(ticker,side,quantity,entry_price,entry_ts,rebalance_date,
+                    is_open,funding_pnl,entry_source)
+                VALUES('OLDPERP','long','1','100',?,'2026-12-08',1,'0','legacy-test')
+            """, (now_ts - 86400,))
+            market = {
+                "ticker": "OLDPERP",
+                "status": "active",
+                "bid": "99",
+                "ask": "101",
+                "bid_size_fp": "100",
+                "ask_size_fp": "100",
+                "schedule": None,
+                "liquidation_mark_price": {
+                    "price": "100",
+                    "ts_ms": now_ts * 1000,
+                },
+            }
+            current = {
+                "OLDPERP": {"market": market, "mark": Decimal("100")}
+            }
+
+            opened, status = perform_daily_rebalance(db, [], current, now)
+
+            self.assertFalse(opened)
+            self.assertIn("no_eligible_long_short_pair", status)
+            self.assertEqual(db.open_positions(), [])
+            closed = db.connection.execute(
+                "SELECT is_open,exit_price FROM positions WHERE ticker='OLDPERP'"
+            ).fetchone()
+            self.assertEqual(closed["is_open"], 0)
+            self.assertEqual(Decimal(closed["exit_price"]), Decimal("99"))
+            db.close()
 
 
 class FundingLedgerTests(unittest.TestCase):
