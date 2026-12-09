@@ -693,6 +693,10 @@ def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
         "",
         "Both paths use the same daily Sortino-selected long and short contracts and the same five-minute market snapshots.",
         "",
+        "- 05:00 UTC is an operator-chosen daily decision cutoff, not an exchange-published official candle-close time. The cron normally first snapshots after it at 05:02 UTC.",
+        "- The equal-exposure series preserves its legacy eight-per-side history for audit. Its observations before the first successful 62-return / one-per-side reset are not results of the new one-pair policy. Use the first successful new-policy reset as the start of the head-to-head comparison.",
+        "- The inverse-volatility path starts with its own initial equity when activated; no pre-activation inverse-volatility performance is fabricated.",
+        "",
         "| Path | Latest equity (USD) | Return since path start | Open positions |",
         "|---|---:|---:|---:|",
     ]
