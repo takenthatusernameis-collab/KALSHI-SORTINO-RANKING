@@ -7,6 +7,7 @@ on:
       - 'sortino_paper.py'
       - 'runner.py'
       - 'paired_portfolios.py'
+      - 'ops/daily-decision-trigger/**'
       - 'requirements.txt'
       - 'tests/**'
       - '.github/workflows/paper-simulation.yml'
@@ -28,6 +29,8 @@ jobs:
     env:
       EXPORT_REPORTS_ON_PUSH: ${{ github.event_name == 'push' && 'true' || 'false' }}
       PAPER_DAILY_CLOSE_UTC_TIME: "05:00"
+      PAPER_COMMIT_DECISION_TRIGGER: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[paper-daily-decision]') && 'true' || 'false' }}
+      PAPER_RESET_DAILY_DECISIONS: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[paper-daily-decision]') && 'true' || 'false' }}
     steps:
       - name: Configure Git for repository object format
         run: git config --global init.defaultObjectFormat sha256
