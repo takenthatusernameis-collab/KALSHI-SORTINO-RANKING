@@ -112,6 +112,8 @@ Created or refreshed under `reports/` on every successful five-minute workflow r
 
 `.github/workflows/paper-simulation.yml` schedules the runner every five minutes and supports manual dispatch. The workflow uses a concurrency lock, restores/saves SQLite state, runs the test suite, and commits report changes to `main`.
 
+A manual dispatch after the 05:00 UTC cutoff can perform the daily decision. Ordinary code pushes remain snapshot/report-only. A one-time push can deliberately request a daily decision by using the exact commit-message marker `[paper-daily-decision]`; that run resets only the two daily-decision completion markers, records their previous values, and then attempts both portfolio decisions. Candle history, cash, positions, funding, trades and equity observations are not erased by this reset.
+
 ## References
 
 - [Kalshi Perpetual Futures product and trading-hour overview](https://kalshi.com/perpetuals/learn)
