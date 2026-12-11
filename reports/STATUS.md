@@ -1,9 +1,9 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-10T07:32:31+00:00
+- Last report generated: 2026-12-11T00:33:08+00:00
 - Last successful daily reset (UTC): 2026-12-10
-- Total margin markets in API catalogue: 145
-- True no-expiry PERP contracts tracked: 139
+- Total margin markets in API catalogue: 150
+- True no-expiry PERP contracts tracked: 144
 - Non-perpetual futures excluded from ranking: 6
 - Active, non-halted PERP contracts: 136
 - PERP contracts passing the Sortino history gate: 23
@@ -15,17 +15,17 @@
 - Rankable PERP markets at last reset: 23
 - Open paper positions: 2
 - Initial paper equity (USD): 1000
-- Latest marked equity (USD): 1048.88580473
-- Total return since initial capital: +4.8886%
-- Cash (USD): 1049.45310473
-- Unrealized P&L (USD): -0.56730000
-- Long exposure (USD): 524.53800000
-- Short exposure (USD): 525.02190000
-- Net exposure (USD): -0.48390000
-- Maximum observed drawdown: -0.2538%
-- Equity observations: 35
+- Latest marked equity (USD): 1024.90542794
+- Total return since initial capital: +2.4905%
+- Cash (USD): 1049.40192794
+- Unrealized P&L (USD): -24.49650000
+- Long exposure (USD): 472.89150000
+- Short exposure (USD): 497.30460000
+- Net exposure (USD): -24.41310000
+- Maximum observed drawdown: -2.2863%
+- Equity observations: 36
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-10T07:32:31+00:00
+- Latest equity mark: 2026-12-11T00:33:08+00:00
 
 ## Equity curve
 
@@ -67,11 +67,11 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1048.885805 | +4.8886% | 2 |
-| Inverse volatility, risk-matched | 1036.188418 | +3.6188% | 2 |
+| Equal exposure (50% long / 50% short) | 1024.905428 | +2.4905% | 2 |
+| Inverse volatility, risk-matched | 1033.250842 | +3.3251% | 2 |
 
 - Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
-- Last equal-exposure decision: 2026-12-10; status: success_opened:2.
+- Last equal-exposure decision: 2026-12-10; status: daily_decision_skipped_non_decision_event:schedule.
 - Last inverse-volatility decision: 2026-12-10; status: success_opened_two_positions.
 - Inverse-volatility sizing: leg weights proportional to 1 / realized daily volatility; risk multiplier matches the equal-exposure pair's estimated daily volatility over the latest up to 62 aligned returns.
 - Minimum aligned observations for risk sizing: 30; maximum leverage: 5.0x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.

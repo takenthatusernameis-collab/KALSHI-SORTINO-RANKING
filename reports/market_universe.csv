@@ -45,7 +45,7 @@ KXCVXPERP,CVX,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:0
 KXDELLPERP,DELL,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
 KXDEPERP,DE,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
 KXDHRPERP,DHR,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
-KXDIESELFUTURE,Diesel,inactive,Energy,,,not_exposed_by_current_schema,,,0,non_perpetual_futures_ticker_class,0,63,not_a_perpetual
+KXDIESELFUTURE,Diesel,active,Energy,,,not_exposed_by_current_schema,,,0,non_perpetual_futures_ticker_class,0,63,not_a_perpetual
 KXDISPERP,DIS,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
 KXDOGEPERP,100 DOGE,active,Crypto,,,not_exposed_by_current_schema,2026-06-10T04:00:00+00:00,2026-12-10T05:00:00+00:00,1,,183,63,history_gate_passed
 KXETHPERP,0.001 ETH,active,Crypto,,,not_exposed_by_current_schema,2026-06-04T04:00:00+00:00,2026-12-10T05:00:00+00:00,1,,189,63,history_gate_passed
@@ -82,6 +82,7 @@ KXMARPERP,MAR,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:0
 KXMCDPERP,MCD,active,Equities,,,not_exposed_by_current_schema,2026-11-04T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:31/63,31,63,insufficient_history
 KXMETAPERP,META,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
 KXMRKPERP,MRK,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
+KXMRNAPERP,MRNA,inactive,Equities,,,not_exposed_by_current_schema,,,1,insufficient_history:0/63,0,63,insufficient_history
 KXMRVLPERP,MRVL,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:14/63,14,63,insufficient_history
 KXMSFTPERP,MSFT,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
 KXMSPERP,MS,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
@@ -89,6 +90,7 @@ KXMUPERP,MU,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+
 KXNEARPERP,1 NEAR,active,Crypto,,,not_exposed_by_current_schema,2026-06-24T04:00:00+00:00,2026-12-10T05:00:00+00:00,1,,169,63,history_gate_passed
 KXNEEPERP,NEE,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
 KXNEMPERP,NEM,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
+KXNETPERP,NET,inactive,Equities,,,not_exposed_by_current_schema,,,1,insufficient_history:0/63,0,63,insufficient_history
 KXNFLXPERP,NFLX,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
 KXNVDAPERP,NVDA,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
 KXORCLPERP,ORCL,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
@@ -103,7 +105,7 @@ KXPLTRPERP,PLTR,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00
 KXPMPERP,PM,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
 KXQCOMPERP,QCOM,active,Equities,,,not_exposed_by_current_schema,2026-11-04T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:31/63,31,63,insufficient_history
 KXQQQPERP,QQQ,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
-KXRBOBFUTURE,RBOB Gasoline,inactive,Energy,,,not_exposed_by_current_schema,,,0,non_perpetual_futures_ticker_class,0,63,not_a_perpetual
+KXRBOBFUTURE,RBOB Gasoline,active,Energy,,,not_exposed_by_current_schema,,,0,non_perpetual_futures_ticker_class,0,63,not_a_perpetual
 KXRTXPERP,RTX,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
 KXSBUXPERP,SBUX,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
 KXSCHWPERP,SCHW,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
@@ -111,14 +113,17 @@ KXSHOPPERP,SHOP,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00
 KXSILVERPERP,Silver,active,Metals,,,not_exposed_by_current_schema,2026-09-11T04:00:00+00:00,2026-12-10T05:00:00+00:00,1,,90,63,history_gate_passed
 KXSKHYPERP,SKHY,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
 KXSNDKPERP,SNDK,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
+KXSNOWPERP,SNOW,inactive,Equities,,,not_exposed_by_current_schema,,,1,insufficient_history:0/63,0,63,insufficient_history
 KXSOLPERP,0.1 SOL,active,Crypto,,,not_exposed_by_current_schema,2026-06-04T04:00:00+00:00,2026-12-10T05:00:00+00:00,1,,189,63,history_gate_passed
 KXSPCXPERP,SPCX,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
+KXSPOTPERP,SPOT,inactive,Equities,,,not_exposed_by_current_schema,,,1,insufficient_history:0/63,0,63,insufficient_history
 KXSPYPERP,SPY,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
 KXSTXPERP,STX,active,Equities,,,not_exposed_by_current_schema,2026-11-24T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:14/63,14,63,insufficient_history
 KXSUIPERP,10 SUI,active,Crypto,,,not_exposed_by_current_schema,2026-06-10T04:00:00+00:00,2026-12-10T05:00:00+00:00,1,,183,63,history_gate_passed
 KXTJXPERP,TJX,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
 KXTMOPERP,TMO,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
 KXTMUSPERP,TMUS,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
+KXTPERP,T,inactive,Equities,,,not_exposed_by_current_schema,,,1,insufficient_history:0/63,0,63,insufficient_history
 KXTSLAPERP,TSLA,active,Equities,,,not_exposed_by_current_schema,2026-11-06T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:29/63,29,63,insufficient_history
 KXTSMPERP,TSM,active,Equities,,,not_exposed_by_current_schema,2026-11-19T05:00:00+00:00,2026-12-10T05:00:00+00:00,1,insufficient_history:18/63,18,63,insufficient_history
 KXTTFFUTURE,Dutch TTF Natural Gas 1M Future,inactive,Energy,,,not_exposed_by_current_schema,,,0,non_perpetual_futures_ticker_class,0,63,not_a_perpetual

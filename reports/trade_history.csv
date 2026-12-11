@@ -71,3 +71,11 @@ timestamp_utc,strategy_path,event,ticker,side,quantity,price_usd,notional_usd,pn
 2026-12-10T07:32:31+00:00,inverse_volatility_risk_matched,CLOSE,KXUNIPERP,short,154,3.9354,606.0516,-20.9748,2,ask
 2026-12-10T07:32:31+00:00,inverse_volatility_risk_matched,OPEN,KXVVVPERP,long,175,2.5348,443.5900,0,3,inverse-volatility risk-matched path; leverage=1.1737169028568035
 2026-12-10T07:32:31+00:00,inverse_volatility_risk_matched,OPEN,KXADAPERP,short,5919,0.1306,773.0214,0,4,inverse-volatility risk-matched path; leverage=1.1737169028568035
+2026-12-10T13:00:00+00:00,equal_exposure,FUNDING,KXVVVPERP,long,207,2.6361,545.6727,0.0649079909291678958,19,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-10T13:00:00+00:00,equal_exposure,FUNDING,KXADAPERP,short,4017,0.1292,518.9964,-0.06518677181186714856,20,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-10T13:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXVVVPERP,long,175,2.6361,461.3175,0.0548739053749003950,3,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-10T13:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXADAPERP,short,5919,0.1292,764.7348,-0.09605190499239274392,4,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-10T21:00:00+00:00,equal_exposure,FUNDING,KXVVVPERP,long,207,2.4225,501.4575,-0.0000,19,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-10T21:00:00+00:00,equal_exposure,FUNDING,KXADAPERP,short,4017,0.1259,505.7403,-0.0508980080231119068,20,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-10T21:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXVVVPERP,long,175,2.4225,423.9375,-0.0000,3,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-10T21:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXADAPERP,short,5919,0.1259,745.2021,-0.0749975876247944676,4,Settled Kalshi funding; positive funding is paid by longs and received by shorts
