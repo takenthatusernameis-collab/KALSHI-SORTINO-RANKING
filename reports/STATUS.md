@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-11T00:33:08+00:00
+- Last report generated: 2026-12-11T15:39:53+00:00
 - Last successful daily reset (UTC): 2026-12-10
 - Total margin markets in API catalogue: 150
 - True no-expiry PERP contracts tracked: 144
@@ -13,19 +13,19 @@
 - Current configured ranking policy (next eligible daily decision): rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short
 - Policy used at last successful reset: rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short
 - Rankable PERP markets at last reset: 23
-- Open paper positions: 2
+- Open paper positions: 0
 - Initial paper equity (USD): 1000
-- Latest marked equity (USD): 1024.90542794
-- Total return since initial capital: +2.4905%
-- Cash (USD): 1049.40192794
-- Unrealized P&L (USD): -24.49650000
-- Long exposure (USD): 472.89150000
-- Short exposure (USD): 497.30460000
-- Net exposure (USD): -24.41310000
-- Maximum observed drawdown: -2.2863%
-- Equity observations: 36
+- Latest marked equity (USD): 1008.21932255
+- Total return since initial capital: +0.8219%
+- Cash (USD): 1008.21932255
+- Unrealized P&L (USD): +0.00000000
+- Long exposure (USD): 0.00000000
+- Short exposure (USD): 0.00000000
+- Net exposure (USD): +0.00000000
+- Maximum observed drawdown: -3.8771%
+- Equity observations: 37
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-11T00:33:08+00:00
+- Latest equity mark: 2026-12-11T15:39:53+00:00
 
 ## Equity curve
 
@@ -42,8 +42,7 @@
 
 | Ticker | Side | Quantity | Entry price | Entry time (UTC) |
 |---|---:|---:|---:|---|
-| KXADAPERP | short | 4017 | 0.1306 | 2026-12-10T07:32:31+00:00 |
-| KXVVVPERP | long | 207 | 2.5348 | 2026-12-10T07:32:31+00:00 |
+| — | — | — | — | — |
 
 ## Data-quality warnings
 
@@ -67,12 +66,12 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1024.905428 | +2.4905% | 2 |
-| Inverse volatility, risk-matched | 1033.250842 | +3.3251% | 2 |
+| Equal exposure (50% long / 50% short) | 1008.219323 | +0.8219% | 0 |
+| Inverse volatility, risk-matched | 1019.045197 | +1.9045% | 0 |
 
 - Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
-- Last equal-exposure decision: 2026-12-10; status: daily_decision_skipped_non_decision_event:schedule.
-- Last inverse-volatility decision: 2026-12-10; status: success_opened_two_positions.
+- Last equal-exposure decision: 2026-12-10; status: insufficient_positions_opened:0.
+- Last inverse-volatility decision: 2026-12-10; status: inverse_pair_open_failed:0.
 - Inverse-volatility sizing: leg weights proportional to 1 / realized daily volatility; risk multiplier matches the equal-exposure pair's estimated daily volatility over the latest up to 62 aligned returns.
 - Minimum aligned observations for risk sizing: 30; maximum leverage: 5.0x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.
 - The risk match is a historical estimate, not a guarantee of future realized risk. Each path maintains independent cash, positions, funding and P&L.
@@ -93,8 +92,7 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Ticker | Side | Quantity | Entry price | Target notional (USD) | Leverage |
 |---|---:|---:|---:|---:|---:|
-| KXADAPERP | short | 5919 | 0.1306 | 773.1057178973344066438911997 | 1.1737169028568035x |
-| KXVVVPERP | long | 175 | 2.5348 | 443.9451862596185750356303007 | 1.1737169028568035x |
+| — | — | — | — | — | — |
 
 - Latest pair: KXVVVPERP long / KXADAPERP short.
 - Inverse-vol weights: long 0.3648, short 0.6352.
