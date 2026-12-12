@@ -95,3 +95,11 @@ timestamp_utc,strategy_path,event,ticker,side,quantity,price_usd,notional_usd,pn
 2026-12-12T07:51:13+00:00,equal_exposure,OPEN,KXADAPERP,short,4016,0.1255,504.0080,0,22,bid
 2026-12-12T07:51:13+00:00,inverse_volatility_risk_matched,OPEN,KXVVVPERP,long,194,2.2524,436.9656,0,5,inverse-volatility risk-matched path; leverage=1.2209463504452658
 2026-12-12T07:51:13+00:00,inverse_volatility_risk_matched,OPEN,KXADAPERP,short,6418,0.1255,805.4590,0,6,inverse-volatility risk-matched path; leverage=1.2209463504452658
+2026-12-12T13:00:00+00:00,equal_exposure,FUNDING,KXVVVPERP,long,223,2.2308,497.4684,0.10999613717190756372,21,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-12T13:00:00+00:00,equal_exposure,FUNDING,KXADAPERP,short,4016,0.1251,502.4016,-0.06727644243845480736,22,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-12T13:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXVVVPERP,long,194,2.2308,432.7752,0.09569170677735456216,5,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-12T13:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXADAPERP,short,6418,0.1251,802.8918,-0.10751499192480153228,6,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-12T21:00:00+00:00,equal_exposure,FUNDING,KXVVVPERP,long,223,2.2183,494.6809,-0.0000,21,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-12T21:00:00+00:00,equal_exposure,FUNDING,KXADAPERP,short,4016,0.1244,499.5904,-0.10553045559886993216,22,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-12T21:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXVVVPERP,long,194,2.2183,430.3502,-0.0000,5,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-12T21:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXADAPERP,short,6418,0.1244,798.3992,-0.16864901992867211768,6,Settled Kalshi funding; positive funding is paid by longs and received by shorts

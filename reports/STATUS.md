@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-12T07:51:13+00:00
+- Last report generated: 2026-12-12T23:25:08+00:00
 - Last successful daily reset (UTC): 2026-12-12
 - Total margin markets in API catalogue: 150
 - True no-expiry PERP contracts tracked: 144
@@ -15,17 +15,17 @@
 - Rankable PERP markets at last reset: 23
 - Open paper positions: 2
 - Initial paper equity (USD): 1000
-- Latest marked equity (USD): 1007.26022255
-- Total return since initial capital: +0.7260%
-- Cash (USD): 1008.21932255
-- Unrealized P&L (USD): -0.95910000
-- Long exposure (USD): 501.72770000
-- Short exposure (USD): 504.40960000
-- Net exposure (USD): -2.68190000
+- Latest marked equity (USD): 1013.22401179
+- Total return since initial capital: +1.3224%
+- Cash (USD): 1008.15651179
+- Unrealized P&L (USD): +5.06750000
+- Long exposure (USD): 496.50950000
+- Short exposure (USD): 493.16480000
+- Net exposure (USD): +3.34470000
 - Maximum observed drawdown: -3.9686%
-- Equity observations: 38
+- Equity observations: 39
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-12T07:51:13+00:00
+- Latest equity mark: 2026-12-12T23:25:08+00:00
 
 ## Equity curve
 
@@ -67,11 +67,11 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1007.260223 | +0.7260% | 2 |
-| Inverse volatility, risk-matched | 1017.918397 | +1.7918% | 2 |
+| Equal exposure (50% long / 50% short) | 1013.224012 | +1.3224% | 2 |
+| Inverse volatility, risk-matched | 1031.168724 | +3.1169% | 2 |
 
 - Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
-- Last equal-exposure decision: 2026-12-12; status: success_opened:2.
+- Last equal-exposure decision: 2026-12-12; status: already_rebalanced_today.
 - Last inverse-volatility decision: 2026-12-12; status: success_opened_two_positions.
 - Inverse-volatility sizing: leg weights proportional to 1 / realized daily volatility; risk multiplier matches the equal-exposure pair's estimated daily volatility over the latest up to 62 aligned returns.
 - Minimum aligned observations for risk sizing: 30; maximum leverage: 5.0x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.
