@@ -214,6 +214,23 @@ class InverseVolatilityPortfolioTests(unittest.TestCase):
                 "equity": Decimal("1000"), "long_exposure": Decimal("500"),
                 "short_exposure": Decimal("500"), "net_exposure": Decimal("0"),
             })
+            for ticker, side, quantity, target_notional in (
+                ("LONGPERP", "long", "4", "400"),
+                ("SHORTPERP", "short", "6", "600"),
+            ):
+                db.connection.execute("""
+                    INSERT INTO inverse_positions(
+                        ticker,side,quantity,entry_price,entry_ts,rebalance_date,is_open,
+                        funding_pnl,entry_source,target_notional,leverage
+                    ) VALUES(?,?,?,'100',?,'2026-12-13',1,'0','test',?,'1.2')
+                """, (ticker, side, quantity, ts, target_notional))
+            db.connection.execute("""
+                INSERT INTO inverse_allocations(
+                    rebalance_date,long_ticker,short_ticker,long_volatility,short_volatility,
+                    long_weight,short_weight,raw_leverage,leverage_used,target_daily_volatility,
+                    estimated_daily_volatility,common_observations,leverage_capped
+                ) VALUES('2026-12-13','LONGPERP','SHORTPERP',0.01,0.02,0.4,0.6,1.2,1.2,0.01,0.01,62,0)
+            """)
             db.append_trade(ts, "OPEN", "LONGPERP", "long", Decimal("5"), Decimal("100"),
                             Decimal(0), 1, "equal test")
             paired._append_trade(db, ts, "OPEN", "SHORTPERP", "short", Decimal("5"),
@@ -237,6 +254,13 @@ class InverseVolatilityPortfolioTests(unittest.TestCase):
             self.assertIn("inverse_volatility_drawdown_curve.svg", status_text)
             self.assertEqual(status_text.count("## Parallel portfolio comparison"), 1)
             self.assertNotIn("![Equal exposure and inverse-volatility risk-matched equity curves](equity_curve.svg)", status_text)
+            self.assertIn("### Current inverse-volatility leg sizes", status_text)
+            self.assertIn("| LONGPERP | long | 40.00% | 4 | 100 | 400.00 | 400.00 | 1.2000x |", status_text)
+            self.assertIn("| SHORTPERP | short | 60.00% | 6 | 100 | 600.00 | 600.00 | 1.2000x |", status_text)
+            self.assertLess(
+                status_text.index("### Current inverse-volatility leg sizes"),
+                status_text.index("### Inverse-volatility risk-matched equity path"),
+            )
             # Re-exporting replaces the generated tail instead of duplicating it.
             paired.export_reports(db, ts)
             status_text = (report_dir / "STATUS.md").read_text(encoding="utf-8")
