@@ -961,6 +961,44 @@ def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
         section.append(
             f"| Inverse volatility, risk-matched | {inv_value:.6f} | {inv_return:+.4f}% | {len(inverse_positions)} |"
         )
+    # Put live inverse-path leg sizes immediately below the portfolio comparison,
+    # before the charts, so contract counts and USD notional are visible at a glance.
+    weight_by_ticker: dict[str, float] = {}
+    if latest_allocation:
+        weight_by_ticker = {
+            str(latest_allocation["long_ticker"]): float(latest_allocation["long_weight"]),
+            str(latest_allocation["short_ticker"]): float(latest_allocation["short_weight"]),
+        }
+    section += [
+        "",
+        "### Current inverse-volatility leg sizes",
+        "",
+        "| Ticker | Side | Gross allocation | Contracts | Entry price | Executed entry notional (USD) | Target notional (USD) | Leverage |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for position in inverse_positions:
+        quantity = Decimal(position["quantity"])
+        entry_price = Decimal(position["entry_price"])
+        executed_notional = abs(quantity * entry_price)
+        weight = weight_by_ticker.get(str(position["ticker"]))
+        weight_text = f"{weight:.2%}" if weight is not None else "—"
+        quantity_text = format(quantity.normalize(), "f")
+        entry_price_text = format(entry_price.normalize(), "f")
+        target_notional_text = f"{Decimal(position['target_notional']):.2f}"
+        leverage_text = f"{Decimal(position['leverage']):.4f}x"
+        section.append(
+            f"| {position['ticker']} | {position['side']} | {weight_text} | "
+            f"{quantity_text} | {entry_price_text} | {executed_notional:.2f} | "
+            f"{target_notional_text} | {leverage_text} |"
+        )
+    if not inverse_positions:
+        section.append("| — | — | — | — | — | — | — | — |")
+    section += [
+        "",
+        "Executed entry notional is actual contract quantity × entry price; target notional is the pre-rounding sizing target. Gross allocation is each leg's share of the pair's total notional.",
+        "",
+    ]
+
     section += [
         "",
         f"- Daily decision time: first scheduled five-minute snapshot at or after {core.REBALANCE_UTC} UTC (the configured cron normally first runs at :02).",
@@ -982,15 +1020,7 @@ def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
         "",
         "[Combined trade history](trade_history.csv) · [Inverse-volatility sizing diagnostics](inverse_volatility_allocations.csv)",
         "",
-        "### Inverse-volatility path positions",
-        "",
-        "| Ticker | Side | Quantity | Entry price | Target notional (USD) | Leverage |",
-        "|---|---:|---:|---:|---:|---:|",
     ]
-    section.extend([
-        f"| {p['ticker']} | {p['side']} | {p['quantity']} | {p['entry_price']} | {p['target_notional']} | {p['leverage']}x |"
-        for p in inverse_positions
-    ] or ["| — | — | — | — | — | — |"])
     if latest_allocation:
         section += [
             "",
