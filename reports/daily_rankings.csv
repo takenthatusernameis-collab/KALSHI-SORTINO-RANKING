@@ -1,4 +1,27 @@
 rebalance_date_utc,ticker,sortino_ratio,score_sample_observations,available_daily_equivalent_return_observations,ranking_policy,rank,selected_side,first_available_candle_utc
+2026-12-14,KXVVVPERP,0.0227700076935,63,107,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,1,long,2026-08-29T04:00:00+00:00
+2026-12-14,KXHYPEPERP,-0.150858968665,63,188,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,2,not_selected,2026-06-09T04:00:00+00:00
+2026-12-14,KXZECPERP,-0.153264882679,63,173,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,3,not_selected,2026-06-24T04:00:00+00:00
+2026-12-14,KXGOLDPERP,-0.159493954918,63,94,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,4,not_selected,2026-09-11T04:00:00+00:00
+2026-12-14,KXBCHPERP,-0.177851075348,63,187,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,5,not_selected,2026-06-10T04:00:00+00:00
+2026-12-14,KXLTCPERP,-0.2177486765,63,187,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,6,not_selected,2026-06-10T04:00:00+00:00
+2026-12-14,KXUNIPERP,-0.229915853659,63,74,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,7,not_selected,2026-10-01T04:00:00+00:00
+2026-12-14,KXSILVERPERP,-0.236230725347,63,94,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,8,not_selected,2026-09-11T04:00:00+00:00
+2026-12-14,KXAAVEPERP,-0.252123139274,63,107,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,9,not_selected,2026-08-29T04:00:00+00:00
+2026-12-14,KXNEARPERP,-0.253366923859,63,173,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,10,not_selected,2026-06-24T04:00:00+00:00
+2026-12-14,KXPALLADIUMPERP,-0.253822861427,63,69,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,11,not_selected,2026-09-24T04:00:00+00:00
+2026-12-14,KXKSHIBPERP,-0.263506902093,63,187,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,12,not_selected,2026-06-10T04:00:00+00:00
+2026-12-14,KXDOGEPERP,-0.263893903127,63,187,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,13,not_selected,2026-06-10T04:00:00+00:00
+2026-12-14,KXPLATINUMPERP,-0.26648472577,63,69,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,14,not_selected,2026-09-24T04:00:00+00:00
+2026-12-14,KXBNBPERP,-0.267054056755,63,104,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,15,not_selected,2026-09-01T04:00:00+00:00
+2026-12-14,KXBTCPERP,-0.274342602862,63,193,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,16,not_selected,2026-06-04T04:00:00+00:00
+2026-12-14,KXSUIPERP,-0.280330227743,63,187,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,17,not_selected,2026-06-10T04:00:00+00:00
+2026-12-14,KXETHPERP,-0.284380605072,63,193,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,18,not_selected,2026-06-04T04:00:00+00:00
+2026-12-14,KXXRPPERP,-0.285826422765,63,193,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,19,not_selected,2026-06-04T04:00:00+00:00
+2026-12-14,KXLINKPERP,-0.300283241174,63,188,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,20,not_selected,2026-06-09T04:00:00+00:00
+2026-12-14,KXSOLPERP,-0.309211467247,63,193,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,21,not_selected,2026-06-04T04:00:00+00:00
+2026-12-14,KXWLDPERP,-0.309360438472,63,107,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,22,not_selected,2026-08-29T04:00:00+00:00
+2026-12-14,KXADAPERP,-0.331081515755,63,104,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,23,short,2026-09-01T04:00:00+00:00
 2026-12-13,KXVVVPERP,0.0608728325341,63,106,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,1,long,2026-08-29T04:00:00+00:00
 2026-12-13,KXZECPERP,-0.134122844577,63,172,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,2,not_selected,2026-06-24T04:00:00+00:00
 2026-12-13,KXHYPEPERP,-0.135348227138,63,187,rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short,3,not_selected,2026-06-09T04:00:00+00:00
