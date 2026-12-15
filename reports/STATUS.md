@@ -1,7 +1,7 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-14T16:24:34+00:00
-- Last successful daily reset (UTC): 2026-12-14
+- Last report generated: 2026-12-15T12:52:15+00:00
+- Last successful daily reset (UTC): 2026-12-15
 - Total margin markets in API catalogue: 150
 - True no-expiry PERP contracts tracked: 144
 - Non-perpetual futures excluded from ranking: 6
@@ -15,17 +15,17 @@
 - Rankable PERP markets at last reset: 23
 - Open paper positions: 2
 - Initial paper equity (USD): 1000
-- Latest marked equity (USD): 1015.94428410
-- Total return since initial capital: +1.5944%
-- Cash (USD): 1017.15558410
-- Unrealized P&L (USD): -1.21130000
-- Long exposure (USD): 506.58750000
-- Short exposure (USD): 509.29760000
-- Net exposure (USD): -2.71010000
-- Maximum observed drawdown: -3.9686%
-- Equity observations: 44
+- Latest marked equity (USD): 1005.08255804
+- Total return since initial capital: +0.5083%
+- Cash (USD): 1005.49425804
+- Unrealized P&L (USD): -0.41170000
+- Long exposure (USD): 500.64240000
+- Short exposure (USD): 503.09740000
+- Net exposure (USD): -2.45500000
+- Maximum observed drawdown: -4.1762%
+- Equity observations: 45
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-14T16:24:34+00:00
+- Latest equity mark: 2026-12-15T12:52:15+00:00
 
 ## Equity curve
 
@@ -42,8 +42,8 @@
 
 | Ticker | Side | Quantity | Entry price | Entry time (UTC) |
 |---|---:|---:|---:|---|
-| KXADAPERP | short | 4144 | 0.1227 | 2026-12-14T16:24:34+00:00 |
-| KXVVVPERP | long | 225 | 2.2532 | 2026-12-14T16:24:34+00:00 |
+| KXADAPERP | short | 4117 | 0.1221 | 2026-12-15T12:52:15+00:00 |
+| KXVVVPERP | long | 228 | 2.1958 | 2026-12-15T12:52:15+00:00 |
 
 ## Data-quality warnings
 
@@ -67,22 +67,22 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1015.944284 | +1.5944% | 2 |
-| Inverse volatility, risk-matched | 1031.690489 | +3.1690% | 2 |
+| Equal exposure (50% long / 50% short) | 1005.082558 | +0.5083% | 2 |
+| Inverse volatility, risk-matched | 1023.787092 | +2.3787% | 2 |
 
 ### Current inverse-volatility leg sizes
 
 | Ticker | Side | Gross allocation | Contracts | Entry price | Executed entry notional (USD) | Target notional (USD) | Leverage |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| KXADAPERP | short | 64.27% | 6488 | 0.1227 | 796.08 | 796.16 | 1.1989x |
-| KXVVVPERP | long | 35.73% | 196 | 2.2532 | 441.63 | 442.70 | 1.1989x |
+| KXADAPERP | short | 64.37% | 6520 | 0.1221 | 796.09 | 796.11 | 1.2072x |
+| KXVVVPERP | long | 35.63% | 200 | 2.1958 | 439.16 | 440.58 | 1.2072x |
 
 Executed entry notional is actual contract quantity × entry price; target notional is the pre-rounding sizing target. Gross allocation is each leg's share of the pair's total notional.
 
 
 - Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
-- Last equal-exposure decision: 2026-12-14; status: success_opened:2.
-- Last inverse-volatility decision: 2026-12-14; status: success_opened_two_positions.
+- Last equal-exposure decision: 2026-12-15; status: success_opened:2.
+- Last inverse-volatility decision: 2026-12-15; status: success_opened_two_positions.
 - Inverse-volatility sizing: leg weights proportional to 1 / realized daily volatility; risk multiplier matches the equal-exposure pair's estimated daily volatility over the latest up to 62 aligned returns.
 - Minimum aligned observations for risk sizing: 30; maximum leverage: 5.0x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.
 - The risk match is a historical estimate, not a guarantee of future realized risk. Each path maintains independent cash, positions, funding and P&L.
@@ -101,9 +101,9 @@ Executed entry notional is actual contract quantity × entry price; target notio
 
 
 - Latest pair: KXVVVPERP long / KXADAPERP short.
-- Inverse-vol weights: long 0.3573, short 0.6427.
-- Risk target: 2.786117% daily; estimated after leverage: 2.786117%.
-- Leverage used: 1.1989x (raw 1.1989x); cap hit: no.
+- Inverse-vol weights: long 0.3563, short 0.6437.
+- Risk target: 2.803213% daily; estimated after leverage: 2.803213%.
+- Leverage used: 1.2072x (raw 1.2072x); cap hit: no.
 
 - Daily-decision marker reset audit: 2026-12-09T06:25:37+00:00 UTC; reason: one_time_marked_commit_trigger.
 - Previous equal-exposure completion date: 2026-12-08.
