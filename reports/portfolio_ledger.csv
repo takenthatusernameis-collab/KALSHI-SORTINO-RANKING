@@ -263,3 +263,5 @@ timestamp_utc,event_type,strategy_path,ticker,side,quantity,price_usd,notional_u
 2026-12-16T21:00:00+00:00,FUNDING,inverse_volatility_risk_matched,KXWLDPERP,short,3337,0.1913,638.3681,,,,,,,-0.12655982230985304095,14,Settled Kalshi funding; positive funding is paid by longs and received by shorts
 2026-12-16T23:24:06+00:00,EQUITY,equal_exposure,,,,,,1059.574215810893197956441892,-1.4553,1058.118915810893197956441892,537.9516,540.3312,-2.3796,,,five_minute_snapshot
 2026-12-16T23:24:06+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1075.46023217380110944119,-4.0858,1071.37443217380110944119,493.7364,638.0344,-144.2980,,,five_minute_snapshot
+2026-12-17T03:21:28+00:00,EQUITY,equal_exposure,,,,,,1059.574215810893197956441892,3.9429,1063.517115810893197956441892,550.6974,547.6788,3.0186,,,five_minute_snapshot
+2026-12-17T03:21:28+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1075.46023217380110944119,-1.0638,1074.39643217380110944119,505.4346,646.7106,-141.2760,,,five_minute_snapshot
