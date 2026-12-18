@@ -311,3 +311,7 @@ timestamp_utc,event_type,strategy_path,ticker,side,quantity,price_usd,notional_u
 2026-12-18T08:52:03+00:00,CLOSE,inverse_volatility_risk_matched,KXVVVPERP,long,173,2.6417,457.0141,,,,,,,0.4325,15,bid
 2026-12-18T08:52:03+00:00,CLOSE,inverse_volatility_risk_matched,KXSOLPERP,short,152,5.5420,842.3840,,,,,,,13.7408,16,ask
 2026-12-18T08:52:03+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1085.98773639445309686581,0,1085.98773639445309686581,0,0,0,,,five_minute_snapshot
+2026-12-18T13:00:00+00:00,FUNDING,equal_exposure,KXVVVPERP,long,203.391398,2.6617,541.3668840566,,,,,,,-0E-10,33,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-18T13:00:00+00:00,FUNDING,equal_exposure,KXSOLPERP,short,97.116630,5.5134,535.4428278420,,,,,,,0E-10,34,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-18T15:25:45+00:00,EQUITY,equal_exposure,,,,,,1076.265923583859040735761892,15.5710755558,1091.836999139659040735761892,558.6958311662,543.1247532750,15.5710778912,,,five_minute_snapshot
+2026-12-18T15:25:45+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1085.98773639445309686581,0,1085.98773639445309686581,0,0,0,,,five_minute_snapshot
