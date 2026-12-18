@@ -203,3 +203,13 @@ timestamp_utc,strategy_path,event,ticker,side,quantity,price_usd,notional_usd,pn
 2026-12-17T21:00:00+00:00,equal_exposure,FUNDING,KXSOLPERP,short,94,5.8024,545.4256,0.0000,32,Settled Kalshi funding; positive funding is paid by longs and received by shorts
 2026-12-17T21:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXVVVPERP,long,173,2.6472,457.9656,-0.0000,15,Settled Kalshi funding; positive funding is paid by longs and received by shorts
 2026-12-17T21:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXSOLPERP,short,152,5.8024,881.9648,0.0000,16,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-18T05:00:00+00:00,equal_exposure,FUNDING,KXVVVPERP,long,202,2.5769,520.5338,-0.0000,31,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-18T05:00:00+00:00,equal_exposure,FUNDING,KXSOLPERP,short,94,5.5434,521.0796,0.10084065567298802988,32,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-18T05:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXVVVPERP,long,173,2.5769,445.8037,-0.0000,15,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-18T05:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXSOLPERP,short,152,5.5434,842.5968,0.16306148576908702704,16,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-18T08:52:03+00:00,equal_exposure,CLOSE,KXVVVPERP,long,202,2.6417,533.6234,0.5050,31,bid
+2026-12-18T08:52:03+00:00,equal_exposure,CLOSE,KXSOLPERP,short,94,5.5420,520.9480,8.4976,32,ask
+2026-12-18T08:52:03+00:00,equal_exposure,OPEN,KXVVVPERP,long,203.391398,2.6458,538.1329608284,0,33,ask
+2026-12-18T08:52:03+00:00,equal_exposure,OPEN,KXSOLPERP,short,97.116630,5.5411,538.1329584930,0,34,bid
+2026-12-18T08:52:03+00:00,inverse_volatility_risk_matched,CLOSE,KXVVVPERP,long,173,2.6417,457.0141,0.4325,15,bid
+2026-12-18T08:52:03+00:00,inverse_volatility_risk_matched,CLOSE,KXSOLPERP,short,152,5.5420,842.3840,13.7408,16,ask
