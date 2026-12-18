@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-18T15:25:45+00:00
+- Last report generated: 2026-12-18T19:54:02+00:00
 - Last successful daily reset (UTC): 2026-12-18
 - Total margin markets in API catalogue: 153
 - True no-expiry PERP contracts tracked: 147
@@ -15,17 +15,17 @@
 - Rankable PERP markets at last reset: 23
 - Open paper positions: 2
 - Initial paper equity (USD): 1000
-- Latest marked equity (USD): 1091.83699914
-- Total return since initial capital: +9.1837%
+- Latest marked equity (USD): 1074.27432726
+- Total return since initial capital: +7.4274%
 - Cash (USD): 1076.26592358
-- Unrealized P&L (USD): +15.57107556
-- Long exposure (USD): 558.69583117
-- Short exposure (USD): 543.12475328
-- Net exposure (USD): +15.57107789
+- Unrealized P&L (USD): -1.99159632
+- Long exposure (USD): 556.23479525
+- Short exposure (USD): 558.22638924
+- Net exposure (USD): -1.99159399
 - Maximum observed drawdown: -4.1762%
-- Equity observations: 58
+- Equity observations: 59
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-18T15:25:45+00:00
+- Latest equity mark: 2026-12-18T19:54:02+00:00
 
 ## Equity curve
 
@@ -67,7 +67,7 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1091.836999 | +9.1837% | 2 |
+| Equal exposure (50% long / 50% short) | 1074.274327 | +7.4274% | 2 |
 | Inverse volatility, risk-matched | 1085.987736 | +8.5988% | 0 |
 
 ### Current inverse-volatility leg sizes
