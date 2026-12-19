@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import html
+import json
 import math
 import sqlite3
 from datetime import datetime, timezone
@@ -207,64 +208,67 @@ def open_positions(db: core.PaperDatabase, longs: list[dict[str, Any]],
                    shorts: list[dict[str, Any]], current: dict[str, dict[str, Any]],
                    now_ts: int, rebalance_date: str,
                    allocation: Mapping[str, float | int | bool]) -> int:
+    diagnostic: dict[str, Any] = {
+        "selected_long": [item.get("ticker", "") for item in longs],
+        "selected_short": [item.get("ticker", "") for item in shorts],
+        "rejections": [], "warnings": [],
+    }
     if len(longs) != 1 or len(shorts) != 1:
+        diagnostic["rejections"].append("exactly_one_long_and_one_short_required")
+        db.set_meta("inverse_entry_diagnostic_json", json.dumps(diagnostic, sort_keys=True))
         return 0
     equity = _inverse_cash(db)
     if equity <= 0:
+        diagnostic["rejections"].append("non_positive_equity")
+        db.set_meta("inverse_entry_diagnostic_json", json.dumps(diagnostic, sort_keys=True))
         return 0
     leverage = Decimal(str(allocation["leverage_used"]))
     long_weight = Decimal(str(allocation["long_weight"]))
     short_weight = Decimal(str(allocation["short_weight"]))
     gross_notional = equity * leverage
     targets = (
-        (longs[0]["ticker"], "long", gross_notional * long_weight),
-        (shorts[0]["ticker"], "short", gross_notional * short_weight),
+        (str(longs[0]["ticker"]), "long", gross_notional * long_weight),
+        (str(shorts[0]["ticker"]), "short", gross_notional * short_weight),
     )
-    prepared: list[tuple[str, str, Decimal, Decimal, str, Decimal]] = []
+    prepared: list[dict[str, Any]] = []
     for ticker, side, target_notional in targets:
-        info = current.get(ticker)
-        if not info or not info.get("market"):
-            return 0
-        market = info["market"]
-        if not core.market_is_active(market) or not core.market_is_open_now(market):
-            return 0
-        price, source = core.position_execution_price(market, side, "open")
-        if price is None or price <= 0:
-            return 0
-        quantity = target_notional / price
-        minimum = core.positive_decimal(
-            market.get("minimum_quantity_fp", market.get("minimum_quantity"))
-        ) or Decimal(0)
-        if bool(market.get("fractional_trading_enabled", False)):
-            quantity = quantity.quantize(Decimal("0.000001"), rounding=ROUND_DOWN)
-        else:
-            quantity = quantity.to_integral_value(rounding=ROUND_DOWN)
-        if quantity <= 0 or quantity < minimum:
-            return 0
-        bid, ask, bid_size, ask_size = core.valid_quotes(market)
-        quote = ask if side == "long" else bid
-        quote_size = ask_size if side == "long" else bid_size
-        if quote is not None and quote_size is not None and quantity > quote_size:
-            return 0
-        prepared.append((ticker, side, quantity, price, source, target_notional))
-    opened = 0
-    for ticker, side, quantity, price, source, target_notional in prepared:
+        order, reason = core.prepare_entry_order(
+            ticker, side, target_notional, current, now_ts
+        )
+        if reason:
+            diagnostic["rejections"].append({
+                "ticker": ticker, "side": side, "reason": reason,
+            })
+        elif order is not None:
+            prepared.append(order)
+            if order["warning"]:
+                diagnostic["warnings"].append({
+                    "ticker": ticker, "side": side, "warning": order["warning"],
+                })
+    if diagnostic["rejections"] or len(prepared) != 2:
+        db.set_meta("inverse_entry_diagnostic_json", json.dumps(diagnostic, sort_keys=True))
+        return 0
+
+    for order in prepared:
         cursor = db.connection.execute("""
             INSERT INTO inverse_positions(
                 ticker,side,quantity,entry_price,entry_ts,rebalance_date,is_open,
                 funding_pnl,entry_source,target_notional,leverage
             ) VALUES(?,?,?,?,?,?,1,'0',?,?,?)
         """, (
-            ticker, side, str(quantity), str(price), now_ts, rebalance_date,
-            source, str(target_notional), str(leverage),
+            order["ticker"], order["side"], str(order["quantity"]), str(order["price"]),
+            now_ts, rebalance_date, order["source"], str(order["target_notional"]),
+            str(leverage),
         ))
         position_id = int(cursor.lastrowid)
         _append_trade(
-            db, now_ts, "OPEN", ticker, side, quantity, price, Decimal(0),
-            position_id, f"inverse-volatility risk-matched path; leverage={leverage}",
+            db, now_ts, "OPEN", order["ticker"], order["side"], order["quantity"],
+            order["price"], Decimal(0), position_id,
+            f"inverse-volatility risk-matched path; leverage={leverage}",
         )
-        opened += 1
-    return opened
+    diagnostic["opened_positions"] = len(prepared)
+    db.set_meta("inverse_entry_diagnostic_json", json.dumps(diagnostic, sort_keys=True))
+    return len(prepared)
 
 
 def open_positions_for_path(db: core.PaperDatabase) -> list[sqlite3.Row]:
@@ -279,24 +283,44 @@ def close_all_positions(db: core.PaperDatabase,
     cash = _inverse_cash(db)
     closing: list[tuple[sqlite3.Row, Decimal, str, Decimal]] = []
     for position in positions:
-        info = current.get(position["ticker"], {})
+        ticker = str(position["ticker"])
+        info = current.get(ticker, {})
         market = info.get("market")
         if market is None:
-            snap = db.latest_snapshot(position["ticker"])
+            snap = db.latest_snapshot(ticker)
             if (not snap or snap["mark_price"] is None
                     or now_ts - int(snap["snapshot_ts"]) > core.MARK_MAX_AGE_SECONDS):
-                core.LOG.warning("Cannot safely close inverse-vol position %s", position["ticker"])
+                db.set_meta("inverse_close_diagnostic_json", json.dumps({
+                    "ticker": ticker, "reason": "missing_or_stale_exit_snapshot"
+                }, sort_keys=True))
                 return False
             market = {
-                "status": snap["status"], "schedule": None,
+                "status": snap["status"],
+                "schedule": {"is_open": bool(snap["market_open"])},
                 "bid": snap["bid"], "ask": snap["ask"],
                 "bid_size_fp": snap["bid_size"], "ask_size_fp": snap["ask_size"],
                 "liquidation_mark_price": {
                     "price": snap["mark_price"], "ts_ms": int(snap["snapshot_ts"]) * 1000,
                 },
             }
-        price, source = core.position_execution_price(market, position["side"], "close")
-        if price is None or price <= 0:
+        if not core.market_is_active(market):
+            db.set_meta("inverse_close_diagnostic_json", json.dumps({
+                "ticker": ticker, "reason": "held_market_inactive_or_halted"
+            }, sort_keys=True))
+            return False
+        if not core.market_is_open_now(market):
+            db.set_meta("inverse_close_diagnostic_json", json.dumps({
+                "ticker": ticker, "reason": "held_market_closed"
+            }, sort_keys=True))
+            return False
+        price, source = core.position_execution_price(
+            market, position["side"], "close", at_ts=now_ts
+        )
+        if (price is None or price <= 0
+                or source.startswith("mark_fallback:market_not_open_or_active")):
+            db.set_meta("inverse_close_diagnostic_json", json.dumps({
+                "ticker": ticker, "reason": "missing_valid_exit_price", "source": source
+            }, sort_keys=True))
             return False
         quantity = Decimal(position["quantity"])
         sign = Decimal(1) if position["side"] == "long" else Decimal(-1)
@@ -314,6 +338,7 @@ def close_all_positions(db: core.PaperDatabase,
             Decimal(position["quantity"]), price, pnl, int(position["id"]), source,
         )
     _set_inverse_cash(db, cash)
+    db.set_meta("inverse_close_diagnostic_json", json.dumps({"result": "all_held_positions_closable"}))
     return True
 
 
@@ -408,50 +433,121 @@ def rebalance_inverse_volatility(
     if db.get_meta("inverse_last_rebalance_date") == rebalance_date:
         return False, "inverse_already_rebalanced_today"
     now_ts = core.epoch(now_utc)
-    if not close_all_positions(db, current, now_ts):
-        return False, "inverse_close_blocked_by_missing_fresh_marks"
+    positions_before = len(open_positions_for_path(db))
+    selected_long = ",".join(str(item["ticker"]) for item in longs)
+    selected_short = ",".join(str(item["ticker"]) for item in shorts)
+
     if len(longs) != 1 or len(shorts) != 1:
+        details = {
+            "reason": "exactly_one_long_and_one_short_required",
+            "selected_long": selected_long, "selected_short": selected_short,
+        }
+        db.set_meta("inverse_last_status", "inverse_no_eligible_long_short_pair")
+        core.record_rebalance_diagnostic(
+            db, "inverse_volatility_risk_matched", now_ts, rebalance_date,
+            selected_long, selected_short, "no_eligible_pair", details,
+            positions_before, positions_before,
+        )
         return False, "inverse_no_eligible_long_short_pair"
-    long_ticker = longs[0]["ticker"]
-    short_ticker = shorts[0]["ticker"]
+
+    long_ticker = str(longs[0]["ticker"])
+    short_ticker = str(shorts[0]["ticker"])
     allocation = allocation_for_pair(db, long_ticker, short_ticker, now_ts)
     if allocation is None:
-        db.set_meta("inverse_last_status", "insufficient_aligned_history_or_undefined_pair_volatility")
+        details = {
+            "reason": "insufficient_aligned_history_or_undefined_pair_volatility",
+            "long_ticker": long_ticker, "short_ticker": short_ticker,
+        }
+        db.set_meta("inverse_last_status", "inverse_risk_estimate_unavailable")
+        core.record_rebalance_diagnostic(
+            db, "inverse_volatility_risk_matched", now_ts, rebalance_date,
+            selected_long, selected_short, "risk_estimate_unavailable", details,
+            positions_before, positions_before,
+        )
         return False, "inverse_risk_estimate_unavailable"
-    opened = open_positions(
-        db, longs, shorts, current, now_ts, rebalance_date, allocation
-    )
-    if opened != 2:
-        close_all_positions(db, current, now_ts)
-        db.set_meta("inverse_last_status", f"inverse_pair_open_failed:{opened}")
-        return False, f"inverse_pair_open_failed:{opened}"
 
-    db.connection.execute("""
-        INSERT OR REPLACE INTO inverse_allocations(
-            rebalance_date,long_ticker,short_ticker,long_volatility,short_volatility,
-            long_weight,short_weight,raw_leverage,leverage_used,target_daily_volatility,
-            estimated_daily_volatility,common_observations,leverage_capped
-        ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
-    """, (
-        rebalance_date, long_ticker, short_ticker,
-        float(allocation["long_volatility"]), float(allocation["short_volatility"]),
-        float(allocation["long_weight"]), float(allocation["short_weight"]),
-        float(allocation["raw_leverage"]), float(allocation["leverage_used"]),
-        float(allocation["target_daily_volatility"]),
-        float(allocation["estimated_daily_volatility"]),
-        int(allocation["common_observations"]), int(bool(allocation["leverage_capped"])),
-    ))
-    db.set_meta("inverse_last_rebalance_date", rebalance_date)
-    db.set_meta("inverse_last_rebalance_ts", now_ts)
-    db.set_meta("inverse_last_long", long_ticker)
-    db.set_meta("inverse_last_short", short_ticker)
-    db.set_meta("inverse_last_status", "success_opened_two_positions")
-    db.connection.commit()
-    suffix = "_leverage_capped" if allocation["leverage_capped"] else ""
-    return True, (
-        f"inverse_success_opened:2;leverage={float(allocation['leverage_used']):.4f}"
-        f"{suffix};common_returns={allocation['common_observations']}"
-    )
+    savepoint = "inverse_volatility_rebalance"
+    db.connection.execute(f"SAVEPOINT {savepoint}")
+    savepoint_active = True
+    try:
+        if not close_all_positions(db, current, now_ts):
+            close_detail = db.get_meta("inverse_close_diagnostic_json", "close_validation_failed")
+            db.connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+            db.connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            savepoint_active = False
+            db.set_meta("inverse_last_status", "inverse_existing_book_close_blocked")
+            core.record_rebalance_diagnostic(
+                db, "inverse_volatility_risk_matched", now_ts, rebalance_date,
+                selected_long, selected_short, "existing_book_close_blocked",
+                close_detail, positions_before, len(open_positions_for_path(db)),
+            )
+            return False, "inverse_existing_book_close_blocked"
+
+        opened = open_positions(
+            db, longs, shorts, current, now_ts, rebalance_date, allocation
+        )
+        entry_detail = db.get_meta("inverse_entry_diagnostic_json", "{}")
+        if opened != 2:
+            db.connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+            db.connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            savepoint_active = False
+            db.set_meta("inverse_last_status", f"inverse_replacement_entry_rejected:{opened}/2")
+            core.record_rebalance_diagnostic(
+                db, "inverse_volatility_risk_matched", now_ts, rebalance_date,
+                selected_long, selected_short, "replacement_entry_rejected",
+                entry_detail, positions_before, len(open_positions_for_path(db)),
+            )
+            return False, f"inverse_replacement_entry_rejected:{opened}/2"
+
+        db.connection.execute("""
+            INSERT OR REPLACE INTO inverse_allocations(
+                rebalance_date,long_ticker,short_ticker,long_volatility,short_volatility,
+                long_weight,short_weight,raw_leverage,leverage_used,target_daily_volatility,
+                estimated_daily_volatility,common_observations,leverage_capped
+            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+        """, (
+            rebalance_date, long_ticker, short_ticker,
+            float(allocation["long_volatility"]), float(allocation["short_volatility"]),
+            float(allocation["long_weight"]), float(allocation["short_weight"]),
+            float(allocation["raw_leverage"]), float(allocation["leverage_used"]),
+            float(allocation["target_daily_volatility"]),
+            float(allocation["estimated_daily_volatility"]),
+            int(allocation["common_observations"]), int(bool(allocation["leverage_capped"])),
+        ))
+        db.set_meta("inverse_last_rebalance_date", rebalance_date)
+        db.set_meta("inverse_last_rebalance_ts", now_ts)
+        db.set_meta("inverse_last_long", long_ticker)
+        db.set_meta("inverse_last_short", short_ticker)
+        db.set_meta("inverse_last_status", "success_opened_two_positions")
+        suffix = "_leverage_capped" if allocation["leverage_capped"] else ""
+        success_status = (
+            f"inverse_success_opened:2;leverage={float(allocation['leverage_used']):.4f}"
+            f"{suffix};common_returns={allocation['common_observations']}"
+        )
+        core.record_rebalance_diagnostic(
+            db, "inverse_volatility_risk_matched", now_ts, rebalance_date,
+            selected_long, selected_short, "success", {
+                "opened_positions": opened, "entry_validation": entry_detail,
+                "leverage_used": float(allocation["leverage_used"]),
+                "common_return_observations": int(allocation["common_observations"]),
+            }, positions_before, len(open_positions_for_path(db)),
+        )
+        db.connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+        savepoint_active = False
+        return True, success_status
+    except Exception as exc:
+        if savepoint_active:
+            db.connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+            db.connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            savepoint_active = False
+        db.set_meta("inverse_last_status", "inverse_internal_error")
+        core.record_rebalance_diagnostic(
+            db, "inverse_volatility_risk_matched", now_ts, rebalance_date,
+            selected_long, selected_short, "internal_error", {
+                "exception_type": type(exc).__name__, "message": str(exc),
+            }, positions_before, len(open_positions_for_path(db)),
+        )
+        raise
 
 
 def _rows(db: core.PaperDatabase, query: str) -> list[sqlite3.Row]:
@@ -999,11 +1095,28 @@ def export_reports(db: core.PaperDatabase, now_ts: int) -> None:
         "",
     ]
 
+    latest_equal_attempt = db.connection.execute("""
+        SELECT attempt_ts,outcome FROM rebalance_diagnostics
+        WHERE strategy_path='equal_exposure' ORDER BY attempt_ts DESC LIMIT 1
+    """).fetchone()
+    latest_inverse_attempt = db.connection.execute("""
+        SELECT attempt_ts,outcome FROM rebalance_diagnostics
+        WHERE strategy_path='inverse_volatility_risk_matched'
+        ORDER BY attempt_ts DESC LIMIT 1
+    """).fetchone()
+    equal_attempt_label = (
+        f"{core.iso_utc(latest_equal_attempt['attempt_ts'])} ({latest_equal_attempt['outcome']})"
+        if latest_equal_attempt else "not recorded"
+    )
+    inverse_attempt_label = (
+        f"{core.iso_utc(latest_inverse_attempt['attempt_ts'])} ({latest_inverse_attempt['outcome']})"
+        if latest_inverse_attempt else "not recorded"
+    )
     section += [
         "",
         f"- Daily decision time: first scheduled five-minute snapshot at or after {core.REBALANCE_UTC} UTC (the configured cron normally first runs at :02).",
-        f"- Last equal-exposure decision: {db.get_meta('last_rebalance_date', 'not yet completed')}; status: {db.get_meta('last_run_status', 'not recorded')}.",
-        f"- Last inverse-volatility decision: {db.get_meta('inverse_last_rebalance_date', 'not yet completed')}; status: {db.get_meta('inverse_last_status', 'not recorded')}.",
+        f"- Last successful equal-exposure reset: {db.get_meta('last_rebalance_date', 'not yet completed')}; latest attempt: {equal_attempt_label}.",
+        f"- Last successful inverse-volatility reset: {db.get_meta('inverse_last_rebalance_date', 'not yet completed')}; latest attempt: {inverse_attempt_label}.",
         f"- Inverse-volatility sizing: leg weights proportional to 1 / realized daily volatility; risk multiplier matches the equal-exposure pair's estimated daily volatility over the latest up to {LOOKBACK_OBSERVATIONS} aligned returns.",
         f"- Minimum aligned observations for risk sizing: {MIN_COMMON_OBSERVATIONS}; maximum leverage: {MAX_LEVERAGE:.1f}x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.",
         "- The risk match is a historical estimate, not a guarantee of future realized risk. Each path maintains independent cash, positions, funding and P&L.",

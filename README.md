@@ -61,6 +61,9 @@ The missing listing timestamp affects how much total history coverage can be ver
 - Expiring instruments, halted markets, stale marks, missing price data and insufficient history are not silently treated as valid signals.
 - Decimal arithmetic is used for prices, quantities, funding and paper P&L.
 - Daily bars, funding events and five-minute snapshots have database uniqueness keys to prevent duplicate processing.
+- Daily rebalances use a SQLite savepoint for the close-and-replace operation. If either replacement leg fails validation, the entire rebalance is rolled back and the previously open book remains intact; one-sided or partially inserted replacement portfolios are not committed.
+- A held market must be active and open before its position is simulated as closed. A market closed for its scheduled session is not treated as an executable mark-price exit; the prior position is retained until a valid close is available.
+- Entry diagnostics distinguish missing/stale marks, inactive or halted markets, closed markets, invalid prices, below-minimum quantities and insufficient displayed quote size. A quote with no reported size retains the existing fallback behavior but is flagged as a warning rather than misclassified as insufficient liquidity.
 - Funding payments are applied once per open-position/funding-event pair.
 - The SQLite operational database is persisted between GitHub Actions runs through the Actions cache. Daily CSV/Markdown reports and compressed daily snapshot files are committed to `main` as a human-readable ledger. The cache is a persistence aid, not a permanent database service.
 - GitHub Actions scheduling is best-effort; the cadence is not a real-time guarantee.
@@ -108,6 +111,7 @@ Created or refreshed under `reports/` on every successful five-minute workflow r
 - `market_universe.csv` — tracked markets, expiry/status, observed daily-equivalent return count and whether each perpetual passes the 63-observation history gate.
 - `portfolio_ledger.csv` — one timestamp-ordered file containing both paths' equity observations and all opens, closes and funding events.
 - `inverse_volatility_allocations.csv` — inverse-volatility weights, volatility estimates, leverage and leverage-cap diagnostics.
+- `rebalance_diagnostics.csv` — timestamped attempts for both paths, selected contracts, rejection reasons and position counts before/after each attempt.
 - `snapshots_YYYY-MM-DD.csv.gz` — compressed five-minute snapshot history for the previous completed UTC day.
 
 ## GitHub Actions

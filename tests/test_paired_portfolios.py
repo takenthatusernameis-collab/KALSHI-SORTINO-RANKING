@@ -1,4 +1,5 @@
 import csv
+import json
 import math
 import tempfile
 import unittest
@@ -269,6 +270,183 @@ class InverseVolatilityPortfolioTests(unittest.TestCase):
                 fields = next(csv.reader(handle))
             self.assertIn("equal_exposure_equity_usd", fields)
             self.assertIn("inverse_volatility_risk_matched_equity_usd", fields)
+            db.close()
+
+
+class AtomicRebalanceSafetyTests(unittest.TestCase):
+    def _insert_equal_old_position(self, db, ts):
+        db.set_cash(Decimal("1000"))
+        db.connection.execute("""
+            INSERT INTO positions(
+                ticker,side,quantity,entry_price,entry_ts,rebalance_date,
+                is_open,funding_pnl,entry_source
+            ) VALUES('OLDPERP','long','1','100',?,'2026-12-08',1,'0','test')
+        """, (ts - 100,))
+        db.append_trade(
+            ts - 100, "OPEN", "OLDPERP", "long", Decimal("1"), Decimal("100"),
+            Decimal(0), 1, "existing position for atomicity test",
+        )
+
+    def _insert_inverse_old_position(self, db, ts):
+        db.set_meta("inverse_cash_usd", "1000")
+        db.set_meta("inverse_initial_equity_usd", "1000")
+        db.connection.execute("""
+            INSERT INTO inverse_positions(
+                ticker,side,quantity,entry_price,entry_ts,rebalance_date,is_open,
+                funding_pnl,entry_source,target_notional,leverage
+            ) VALUES('OLDPERP','long','1','100',?,'2026-12-08',1,'0','test','100','1')
+        """, (ts - 100,))
+        paired._append_trade(
+            db, ts - 100, "OPEN", "OLDPERP", "long", Decimal("1"),
+            Decimal("100"), Decimal(0), 1, "existing position for atomicity test",
+        )
+
+    def test_equal_failed_replacement_rolls_back_close_and_keeps_old_book(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = core.PaperDatabase(Path(temp) / "equal-atomic.sqlite3")
+            now = datetime(2026, 12, 19, 5, 2, tzinfo=timezone.utc)
+            ts = int(now.timestamp())
+            self._insert_equal_old_position(db, ts)
+            db.set_meta("last_rebalance_date", "2026-12-18")
+
+            long_market = sample_market()
+            long_market["ask_size_fp"] = "0.001"
+            short_market = sample_market()
+            short_market["bid_size_fp"] = "0.001"
+            current = {
+                "OLDPERP": {"market": sample_market(), "mark": Decimal("100")},
+                "LONGPERP": {"market": long_market, "mark": Decimal("100")},
+                "SHORTPERP": {"market": short_market, "mark": Decimal("100")},
+            }
+            ranked = [
+                {"ticker": "LONGPERP", "sortino": 1.0},
+                {"ticker": "SHORTPERP", "sortino": -1.0},
+            ]
+            with patch.object(core, "build_rankings", return_value=ranked), patch.object(
+                core, "choose_ranked", return_value=([ranked[0]], [ranked[1]])
+            ):
+                success, status = core.perform_daily_rebalance(
+                    db, [], current, now
+                )
+
+            self.assertFalse(success)
+            self.assertTrue(status.startswith("replacement_entry_rejected:"))
+            positions = db.open_positions()
+            self.assertEqual(len(positions), 1)
+            self.assertEqual(positions[0]["ticker"], "OLDPERP")
+            self.assertEqual(db.get_meta("last_rebalance_date"), "2026-12-18")
+            self.assertEqual(db.connection.execute(
+                "SELECT COUNT(*) FROM trades WHERE event='CLOSE'"
+            ).fetchone()[0], 0)
+            diagnostic = db.connection.execute("""
+                SELECT outcome,details,open_positions_before,open_positions_after
+                FROM rebalance_diagnostics WHERE strategy_path='equal_exposure'
+            """).fetchone()
+            self.assertEqual(diagnostic["outcome"], "replacement_entry_rejected")
+            self.assertEqual(diagnostic["open_positions_before"], 1)
+            self.assertEqual(diagnostic["open_positions_after"], 1)
+            self.assertIn("insufficient_displayed_size", diagnostic["details"])
+            db.close()
+
+    def test_inverse_failed_replacement_rolls_back_close_and_keeps_old_book(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = core.PaperDatabase(Path(temp) / "inverse-atomic.sqlite3")
+            paired.ensure_schema(db)
+            now = datetime(2026, 12, 19, 5, 2, tzinfo=timezone.utc)
+            ts = int(now.timestamp())
+            self._insert_inverse_old_position(db, ts)
+
+            long_returns = [
+                0.018 * math.sin(i * 1.31) + 0.003 * math.cos(i * 0.41)
+                for i in range(62)
+            ]
+            short_returns = [
+                0.009 * math.sin(i * 0.73 + 0.8) + 0.002 * math.cos(i * 1.73)
+                for i in range(62)
+            ]
+            db.upsert_candles(
+                "LONGPERP", candles_from_returns(long_returns), ts
+            )
+            db.upsert_candles(
+                "SHORTPERP", candles_from_returns(short_returns), ts
+            )
+            long_market = sample_market()
+            long_market["ask_size_fp"] = "0.001"
+            short_market = sample_market()
+            short_market["bid_size_fp"] = "0.001"
+            current = {
+                "OLDPERP": {"market": sample_market(), "mark": Decimal("100")},
+                "LONGPERP": {"market": long_market, "mark": Decimal("100")},
+                "SHORTPERP": {"market": short_market, "mark": Decimal("100")},
+            }
+
+            success, status = paired.rebalance_inverse_volatility(
+                db, [{"ticker": "LONGPERP"}], [{"ticker": "SHORTPERP"}],
+                current, now,
+            )
+
+            self.assertFalse(success)
+            self.assertTrue(status.startswith("inverse_replacement_entry_rejected:"))
+            positions = paired.open_positions_for_path(db)
+            self.assertEqual(len(positions), 1)
+            self.assertEqual(positions[0]["ticker"], "OLDPERP")
+            self.assertIsNone(db.get_meta("inverse_last_rebalance_date"))
+            self.assertEqual(db.connection.execute(
+                "SELECT COUNT(*) FROM inverse_trades WHERE event='CLOSE'"
+            ).fetchone()[0], 0)
+            diagnostic = db.connection.execute("""
+                SELECT outcome,details,open_positions_before,open_positions_after
+                FROM rebalance_diagnostics
+                WHERE strategy_path='inverse_volatility_risk_matched'
+            """).fetchone()
+            self.assertEqual(diagnostic["outcome"], "replacement_entry_rejected")
+            self.assertEqual(diagnostic["open_positions_before"], 1)
+            self.assertEqual(diagnostic["open_positions_after"], 1)
+            self.assertIn("insufficient_displayed_size", diagnostic["details"])
+            db.close()
+
+    def test_closed_held_market_blocks_inverse_rebalance_without_flattening(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db = core.PaperDatabase(Path(temp) / "inverse-closed.sqlite3")
+            paired.ensure_schema(db)
+            now = datetime(2026, 12, 19, 5, 2, tzinfo=timezone.utc)
+            ts = int(now.timestamp())
+            self._insert_inverse_old_position(db, ts)
+
+            long_returns = [
+                0.018 * math.sin(i * 1.31) + 0.003 * math.cos(i * 0.41)
+                for i in range(62)
+            ]
+            short_returns = [
+                0.009 * math.sin(i * 0.73 + 0.8) + 0.002 * math.cos(i * 1.73)
+                for i in range(62)
+            ]
+            db.upsert_candles("LONGPERP", candles_from_returns(long_returns), ts)
+            db.upsert_candles("SHORTPERP", candles_from_returns(short_returns), ts)
+
+            old_market = sample_market()
+            old_market["schedule"] = {"is_open": False}
+            current = {
+                "OLDPERP": {"market": old_market, "mark": Decimal("100")},
+                "LONGPERP": {"market": sample_market(), "mark": Decimal("100")},
+                "SHORTPERP": {"market": sample_market(), "mark": Decimal("100")},
+            }
+            success, status = paired.rebalance_inverse_volatility(
+                db, [{"ticker": "LONGPERP"}], [{"ticker": "SHORTPERP"}],
+                current, now,
+            )
+
+            self.assertFalse(success)
+            self.assertEqual(status, "inverse_existing_book_close_blocked")
+            positions = paired.open_positions_for_path(db)
+            self.assertEqual(len(positions), 1)
+            self.assertEqual(positions[0]["ticker"], "OLDPERP")
+            diagnostic = db.connection.execute("""
+                SELECT outcome,details FROM rebalance_diagnostics
+                WHERE strategy_path='inverse_volatility_risk_matched'
+            """).fetchone()
+            self.assertEqual(diagnostic["outcome"], "existing_book_close_blocked")
+            self.assertIn("held_market_closed", diagnostic["details"])
             db.close()
 
 

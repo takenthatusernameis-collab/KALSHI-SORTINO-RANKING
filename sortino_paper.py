@@ -313,6 +313,15 @@ class PaperDatabase:
             equity TEXT NOT NULL, long_exposure TEXT NOT NULL, short_exposure TEXT NOT NULL,
             net_exposure TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS rebalance_diagnostics (
+            strategy_path TEXT NOT NULL, attempt_ts INTEGER NOT NULL,
+            rebalance_date TEXT NOT NULL, selected_long TEXT NOT NULL,
+            selected_short TEXT NOT NULL, outcome TEXT NOT NULL, details TEXT NOT NULL,
+            open_positions_before INTEGER NOT NULL, open_positions_after INTEGER NOT NULL,
+            PRIMARY KEY(strategy_path, attempt_ts)
+        );
+        CREATE INDEX IF NOT EXISTS idx_rebalance_diagnostics_time
+            ON rebalance_diagnostics(attempt_ts, strategy_path);
         """)
         ranking_columns = {
             row["name"] for row in self.connection.execute("PRAGMA table_info(rankings)")
@@ -619,9 +628,9 @@ def apply_new_funding(db: PaperDatabase) -> int:
 
 
 def position_execution_price(market: dict[str, Any], side: str,
-                             action: str) -> tuple[Decimal | None, str]:
+                             action: str, at_ts: int | None = None) -> tuple[Decimal | None, str]:
     bid, ask, _, _ = valid_quotes(market)
-    mark, source = mark_from_market(market, epoch(now_utc()))
+    mark, source = mark_from_market(market, at_ts if at_ts is not None else epoch(now_utc()))
     if not market_is_active(market) or not market_is_open_now(market):
         return mark, f"mark_fallback:market_not_open_or_active:{source}"
     if action == "open":
@@ -637,29 +646,100 @@ def position_execution_price(market: dict[str, Any], side: str,
     return mark, f"mark_fallback:{source}"
 
 
+def prepare_entry_order(
+    ticker: str,
+    side: str,
+    target_notional: Decimal,
+    current: dict[str, dict[str, Any]],
+    at_ts: int,
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Validate one complete paper entry without mutating portfolio state."""
+    info = current.get(ticker)
+    if not info or not isinstance(info.get("market"), dict):
+        return None, "missing_current_market_snapshot"
+    market = info["market"]
+    if not market_is_active(market):
+        return None, f"market_inactive_or_halted:{market.get('status', 'unknown')}"
+    if not market_is_open_now(market):
+        return None, "market_closed"
+    if info.get("mark") is None:
+        return None, "missing_fresh_mark"
+    if side not in ("long", "short"):
+        return None, f"invalid_side:{side}"
+    if target_notional <= 0:
+        return None, f"invalid_target_notional:{target_notional}"
+
+    price, source = position_execution_price(market, side, "open", at_ts=at_ts)
+    if price is None or price <= 0:
+        return None, "missing_valid_entry_price"
+
+    quantity = target_notional / price
+    if bool(market.get("fractional_trading_enabled", False)):
+        quantity = quantity.quantize(Decimal("0.000001"), rounding=ROUND_DOWN)
+    else:
+        quantity = quantity.to_integral_value(rounding=ROUND_DOWN)
+    minimum = positive_decimal(
+        market.get("minimum_quantity_fp", market.get("minimum_quantity"))
+    ) or Decimal(0)
+    if quantity <= 0:
+        return None, f"quantity_rounds_to_zero:target={target_notional};price={price}"
+    if quantity < minimum:
+        return None, f"below_minimum_quantity:{quantity}<{minimum}"
+
+    bid, ask, bid_size, ask_size = valid_quotes(market)
+    displayed_price = ask if side == "long" else bid
+    displayed_size = ask_size if side == "long" else bid_size
+    if displayed_price is not None and displayed_size is not None and quantity > displayed_size:
+        return None, f"insufficient_displayed_size:{quantity}>{displayed_size}"
+
+    return {
+        "ticker": ticker, "side": side, "quantity": quantity, "price": price,
+        "source": source, "target_notional": target_notional,
+        "warning": "displayed_size_unavailable" if displayed_price is not None and displayed_size is None else "",
+    }, None
+
+
 def close_all_positions(db: PaperDatabase, current: dict[str, dict[str, Any]],
                          now_ts: int) -> bool:
     positions = db.open_positions()
     cash = db.cash()
     closing: list[tuple[sqlite3.Row, Decimal, str, Decimal]] = []
     for position in positions:
-        info = current.get(position["ticker"], {})
+        ticker = str(position["ticker"])
+        info = current.get(ticker, {})
         market = info.get("market")
         if market is None:
-            snap = db.latest_snapshot(position["ticker"])
-            if not snap or snap["mark_price"] is None or now_ts - int(snap["snapshot_ts"]) > MARK_MAX_AGE_SECONDS:
-                LOG.warning("Cannot safely close %s: no fresh mark", position["ticker"])
+            snap = db.latest_snapshot(ticker)
+            if (not snap or snap["mark_price"] is None
+                    or now_ts - int(snap["snapshot_ts"]) > MARK_MAX_AGE_SECONDS):
+                db.set_meta("equal_close_diagnostic_json", json.dumps({
+                    "ticker": ticker, "reason": "missing_or_stale_exit_snapshot"
+                }, sort_keys=True))
                 return False
             market = {
+                "status": snap["status"],
+                "schedule": {"is_open": bool(snap["market_open"])},
                 "bid": snap["bid"], "ask": snap["ask"],
                 "bid_size_fp": snap["bid_size"], "ask_size_fp": snap["ask_size"],
                 "liquidation_mark_price": {
                     "price": snap["mark_price"], "ts_ms": int(snap["snapshot_ts"]) * 1000,
                 },
             }
-        price, source = position_execution_price(market, position["side"], "close")
-        if price is None or price <= 0:
-            LOG.warning("Cannot safely close %s: no executable/mark price", position["ticker"])
+        if not market_is_active(market):
+            db.set_meta("equal_close_diagnostic_json", json.dumps({
+                "ticker": ticker, "reason": "held_market_inactive_or_halted"
+            }, sort_keys=True))
+            return False
+        if not market_is_open_now(market):
+            db.set_meta("equal_close_diagnostic_json", json.dumps({
+                "ticker": ticker, "reason": "held_market_closed"
+            }, sort_keys=True))
+            return False
+        price, source = position_execution_price(market, position["side"], "close", at_ts=now_ts)
+        if price is None or price <= 0 or source.startswith("mark_fallback:market_not_open_or_active"):
+            db.set_meta("equal_close_diagnostic_json", json.dumps({
+                "ticker": ticker, "reason": "missing_valid_exit_price", "source": source
+            }, sort_keys=True))
             return False
         quantity = Decimal(position["quantity"])
         sign = Decimal(1) if position["side"] == "long" else Decimal(-1)
@@ -676,6 +756,7 @@ def close_all_positions(db: PaperDatabase, current: dict[str, dict[str, Any]],
             Decimal(position["quantity"]), price, pnl, int(position["id"]), source,
         )
     db.set_cash(cash)
+    db.set_meta("equal_close_diagnostic_json", json.dumps({"result": "all_held_positions_closable"}))
     return True
 
 
@@ -700,63 +781,59 @@ def open_positions(db: PaperDatabase, longs: list[dict[str, Any]],
                    shorts: list[dict[str, Any]], current: dict[str, dict[str, Any]],
                    now_ts: int, rebalance_date: str) -> int:
     equity = db.cash()
+    diagnostic: dict[str, Any] = {
+        "target_equity": str(equity),
+        "selected_long": [item.get("ticker", "") for item in longs],
+        "selected_short": [item.get("ticker", "") for item in shorts],
+        "rejections": [], "warnings": [],
+    }
     if equity <= 0 or not longs or not shorts:
+        diagnostic["rejections"].append(
+            "non_positive_equity" if equity <= 0 else "missing_long_or_short_candidates"
+        )
+        db.set_meta("equal_entry_diagnostic_json", json.dumps(diagnostic, sort_keys=True))
         return 0
 
-    def prepare(items: list[dict[str, Any]], side: str) -> list[tuple[str, Decimal, str]]:
-        prepared: list[tuple[str, Decimal, str]] = []
+    prepared: list[dict[str, Any]] = []
+    for side, items in (("long", longs), ("short", shorts)):
+        target_per_slot = equity / Decimal(2) / Decimal(len(items))
         for item in items:
-            ticker = item["ticker"]
-            market = current[ticker]["market"]
-            price, source = position_execution_price(market, side, "open")
-            if price is None or price <= 0:
-                continue
-            quantity = (equity / Decimal(2) / Decimal(len(items))) / price
-            minimum = positive_decimal(market.get("minimum_quantity_fp", market.get("minimum_quantity"))) or Decimal(0)
-            if not bool(market.get("fractional_trading_enabled", False)):
-                quantity = quantity.to_integral_value(rounding=ROUND_DOWN)
-            else:
-                quantity = quantity.quantize(Decimal("0.000001"), rounding=ROUND_DOWN)
-            if quantity <= 0 or quantity < minimum:
-                continue
-            bid, ask, bid_size, ask_size = valid_quotes(market)
-            quote = ask if side == "long" else bid
-            quote_size = ask_size if side == "long" else bid_size
-            if quote is not None and quote_size is not None and quantity > quote_size:
-                continue
-            prepared.append((ticker, quantity, source))
-        return prepared
-
-    long_prepared = prepare(longs, "long")
-    short_prepared = prepare(shorts, "short")
-    if not long_prepared or not short_prepared:
+            ticker = str(item.get("ticker", ""))
+            order, reason = prepare_entry_order(
+                ticker, side, target_per_slot, current, now_ts
+            )
+            if reason:
+                diagnostic["rejections"].append({
+                    "ticker": ticker, "side": side, "reason": reason,
+                })
+            elif order is not None:
+                prepared.append(order)
+                if order["warning"]:
+                    diagnostic["warnings"].append({
+                        "ticker": ticker, "side": side, "warning": order["warning"],
+                    })
+    expected = len(longs) + len(shorts)
+    if diagnostic["rejections"] or len(prepared) != expected:
+        db.set_meta("equal_entry_diagnostic_json", json.dumps(diagnostic, sort_keys=True))
         return 0
-    # Redistribute each half of equity equally over the actually executable slots.
-    opened = 0
-    for side, prepared in (("long", long_prepared), ("short", short_prepared)):
-        per_slot = equity / Decimal(2) / Decimal(len(prepared))
-        for ticker, _, source in prepared:
-            price, source = position_execution_price(current[ticker]["market"], side, "open")
-            if price is None or price <= 0:
-                continue
-            quantity = per_slot / price
-            market = current[ticker]["market"]
-            minimum = positive_decimal(market.get("minimum_quantity_fp", market.get("minimum_quantity"))) or Decimal(0)
-            if not bool(market.get("fractional_trading_enabled", False)):
-                quantity = quantity.to_integral_value(rounding=ROUND_DOWN)
-            else:
-                quantity = quantity.quantize(Decimal("0.000001"), rounding=ROUND_DOWN)
-            if quantity <= 0 or quantity < minimum:
-                continue
-            cursor = db.connection.execute("""
-                INSERT INTO positions(ticker,side,quantity,entry_price,entry_ts,rebalance_date,
-                    is_open,funding_pnl,entry_source)
-                VALUES(?,?,?,?,?,?,1,'0',?)
-            """, (ticker, side, str(quantity), str(price), now_ts, rebalance_date, source))
-            position_id = int(cursor.lastrowid)
-            db.append_trade(now_ts, "OPEN", ticker, side, quantity, price, Decimal(0), position_id, source)
-            opened += 1
-    return opened
+
+    for order in prepared:
+        cursor = db.connection.execute("""
+            INSERT INTO positions(ticker,side,quantity,entry_price,entry_ts,rebalance_date,
+                is_open,funding_pnl,entry_source)
+            VALUES(?,?,?,?,?,?,1,'0',?)
+        """, (
+            order["ticker"], order["side"], str(order["quantity"]), str(order["price"]),
+            now_ts, rebalance_date, order["source"],
+        ))
+        position_id = int(cursor.lastrowid)
+        db.append_trade(
+            now_ts, "OPEN", order["ticker"], order["side"], order["quantity"],
+            order["price"], Decimal(0), position_id, order["source"],
+        )
+    diagnostic["opened_positions"] = len(prepared)
+    db.set_meta("equal_entry_diagnostic_json", json.dumps(diagnostic, sort_keys=True))
+    return len(prepared)
 
 
 def build_rankings(db: PaperDatabase, active_perpetuals: list[dict[str, Any]],
@@ -798,6 +875,58 @@ def utc_rebalance_due(now: datetime) -> bool:
     return (utc_now.hour, utc_now.minute) >= (hour, minute)
 
 
+def selection_filter_diagnostics(
+    ranked: list[dict[str, Any]],
+    current: dict[str, dict[str, Any]],
+) -> list[dict[str, str]]:
+    """Explain why high/low-ranked candidates were excluded from a decision."""
+    rejected: list[dict[str, str]] = []
+    for item in ranked:
+        ticker = str(item.get("ticker", ""))
+        info = current.get(ticker)
+        reason = ""
+        if not info or not isinstance(info.get("market"), dict):
+            reason = "missing_current_market_snapshot"
+        elif not market_is_active(info["market"]):
+            reason = "market_inactive_or_halted"
+        elif not market_is_open_now(info["market"]):
+            reason = "market_closed"
+        elif info.get("mark") is None:
+            reason = "missing_fresh_mark"
+        if reason:
+            rejected.append({"ticker": ticker, "reason": reason})
+    return rejected[:20]
+
+
+def record_rebalance_diagnostic(
+    db: PaperDatabase,
+    strategy_path: str,
+    attempt_ts: int,
+    rebalance_date: str,
+    selected_long: str,
+    selected_short: str,
+    outcome: str,
+    details: Any,
+    open_positions_before: int,
+    open_positions_after: int,
+) -> None:
+    """Persist an auditable decision/rejection record for either portfolio path."""
+    detail_text = details if isinstance(details, str) else json.dumps(
+        details, sort_keys=True, default=str
+    )
+    db.connection.execute("""
+        INSERT OR REPLACE INTO rebalance_diagnostics(
+            strategy_path,attempt_ts,rebalance_date,selected_long,selected_short,
+            outcome,details,open_positions_before,open_positions_after
+        ) VALUES(?,?,?,?,?,?,?,?,?)
+    """, (
+        strategy_path, attempt_ts, rebalance_date, selected_long, selected_short,
+        outcome, detail_text, open_positions_before, open_positions_after,
+    ))
+    db.set_meta(f"{strategy_path}_last_rebalance_outcome", outcome)
+    db.set_meta(f"{strategy_path}_last_rebalance_details", detail_text)
+
+
 def perform_daily_rebalance(db: PaperDatabase, active_perpetuals: list[dict[str, Any]],
                              current: dict[str, dict[str, Any]], now: datetime) -> tuple[bool, str]:
     rebalance_date = now.astimezone(UTC).date().isoformat()
@@ -808,32 +937,82 @@ def perform_daily_rebalance(db: PaperDatabase, active_perpetuals: list[dict[str,
     now_ts = epoch(now)
     ranked = build_rankings(db, active_perpetuals, now_ts)
     longs, shorts = choose_ranked(ranked, current)
+    positions_before = len(db.open_positions())
+    selected_long = ",".join(str(item["ticker"]) for item in longs)
+    selected_short = ",".join(str(item["ticker"]) for item in shorts)
 
-    # Do not carry positions opened under the former 20-observation /
-    # multi-position policy into this stricter strategy. Flatten the old book
-    # at reset when fresh exit marks are available, even if no replacement
-    # pair currently passes the history and tradability filters.
-    if not close_all_positions(db, current, now_ts):
-        return False, "close_blocked_by_missing_fresh_marks"
     if not longs or not shorts:
-        db.store_rankings(rebalance_date, ranked, set(), set())
-        db.set_meta("last_ranked_count", len(ranked))
+        details = {
+            "rankable_candidates": len(ranked),
+            "candidate_exclusions": selection_filter_diagnostics(ranked, current),
+            "reason": "no_tradable_long_short_pair",
+        }
+        record_rebalance_diagnostic(
+            db, "equal_exposure", now_ts, rebalance_date, selected_long,
+            selected_short, "no_eligible_pair", details, positions_before, positions_before,
+        )
         return False, f"no_eligible_long_short_pair:rankable={len(ranked)}"
 
-    opened = open_positions(db, longs, shorts, current, now_ts, rebalance_date)
-    if opened < 2:
-        close_all_positions(db, current, now_ts)
-        return False, f"insufficient_positions_opened:{opened}"
-    long_set = {item["ticker"] for item in longs}
-    short_set = {item["ticker"] for item in shorts}
-    db.store_rankings(rebalance_date, ranked, long_set, short_set)
-    db.set_meta("last_rebalance_date", rebalance_date)
-    db.set_meta("last_rebalance_ts", now_ts)
-    db.set_meta("last_ranked_count", len(ranked))
-    db.set_meta("last_longs", ",".join(sorted(long_set)))
-    db.set_meta("last_shorts", ",".join(sorted(short_set)))
-    db.set_meta("last_rebalance_policy", PORTFOLIO_POLICY)
-    return True, f"success_opened:{opened}"
+    savepoint = "equal_exposure_rebalance"
+    db.connection.execute(f"SAVEPOINT {savepoint}")
+    savepoint_active = True
+    try:
+        if not close_all_positions(db, current, now_ts):
+            close_detail = db.get_meta("equal_close_diagnostic_json", "close_validation_failed")
+            db.connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+            db.connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            savepoint_active = False
+            record_rebalance_diagnostic(
+                db, "equal_exposure", now_ts, rebalance_date, selected_long,
+                selected_short, "existing_book_close_blocked", close_detail,
+                positions_before, len(db.open_positions()),
+            )
+            return False, "existing_book_close_blocked"
+
+        opened = open_positions(db, longs, shorts, current, now_ts, rebalance_date)
+        expected = len(longs) + len(shorts)
+        entry_detail = db.get_meta("equal_entry_diagnostic_json", "{}")
+        if opened != expected:
+            db.connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+            db.connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            savepoint_active = False
+            record_rebalance_diagnostic(
+                db, "equal_exposure", now_ts, rebalance_date, selected_long,
+                selected_short, "replacement_entry_rejected", entry_detail,
+                positions_before, len(db.open_positions()),
+            )
+            return False, f"replacement_entry_rejected:{opened}/{expected}"
+
+        long_set = {item["ticker"] for item in longs}
+        short_set = {item["ticker"] for item in shorts}
+        db.store_rankings(rebalance_date, ranked, long_set, short_set)
+        db.set_meta("last_rebalance_date", rebalance_date)
+        db.set_meta("last_rebalance_ts", now_ts)
+        db.set_meta("last_ranked_count", len(ranked))
+        db.set_meta("last_longs", ",".join(sorted(long_set)))
+        db.set_meta("last_shorts", ",".join(sorted(short_set)))
+        db.set_meta("last_rebalance_policy", PORTFOLIO_POLICY)
+        record_rebalance_diagnostic(
+            db, "equal_exposure", now_ts, rebalance_date, selected_long,
+            selected_short, "success", {
+                "opened_positions": opened, "entry_validation": entry_detail,
+            }, positions_before, len(db.open_positions()),
+        )
+        db.connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+        savepoint_active = False
+        return True, f"success_opened:{opened}"
+    except Exception as exc:
+        if savepoint_active:
+            db.connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+            db.connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            savepoint_active = False
+        record_rebalance_diagnostic(
+            db, "equal_exposure", now_ts, rebalance_date, selected_long,
+            selected_short, "internal_error", {
+                "exception_type": type(exc).__name__, "message": str(exc),
+            }, positions_before, len(db.open_positions()),
+        )
+        raise
 
 
 def export_csv(path: Path, header: list[str], rows: Iterable[Iterable[Any]]) -> None:
@@ -1061,6 +1240,18 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
          "rank","selected_side","first_available_candle_utc"],
         ranking_export)
 
+    diagnostic_rows = con.execute("""
+        SELECT strategy_path,attempt_ts,rebalance_date,selected_long,selected_short,
+               outcome,details,open_positions_before,open_positions_after
+        FROM rebalance_diagnostics ORDER BY attempt_ts,strategy_path
+    """).fetchall()
+    export_csv(REPORTS_DIR / "rebalance_diagnostics.csv",
+        ["strategy_path","attempt_utc","rebalance_date_utc","selected_long","selected_short",
+         "outcome","details_json","open_positions_before","open_positions_after"],
+        ([r["strategy_path"],iso_utc(r["attempt_ts"]),r["rebalance_date"],r["selected_long"],
+          r["selected_short"],r["outcome"],r["details"],r["open_positions_before"],
+          r["open_positions_after"]] for r in diagnostic_rows))
+
     market_rows = con.execute("""
         SELECT ticker,title,status,asset_class,expiration_ts,listing_ts,listing_ts_source,
                first_candle_ts,last_candle_ts,market_json FROM markets ORDER BY ticker
@@ -1141,6 +1332,27 @@ def export_reports(db: PaperDatabase, now_ts: int, catalogue_count: int,
         f"- Open paper positions: {len(positions)}",
         f"- Initial paper equity (USD): {db.get_meta('initial_equity_usd',str(INITIAL_EQUITY))}",
     ]
+    latest_diagnostics = con.execute("""
+        SELECT d.strategy_path,d.attempt_ts,d.selected_long,d.selected_short,d.outcome,d.details,
+               d.open_positions_before,d.open_positions_after
+        FROM rebalance_diagnostics d
+        WHERE d.attempt_ts = (
+            SELECT MAX(x.attempt_ts) FROM rebalance_diagnostics x
+            WHERE x.strategy_path = d.strategy_path
+        )
+        ORDER BY d.strategy_path
+    """).fetchall()
+    lines += ["", "## Latest rebalance diagnostics", "",
+              "| Strategy | Attempt UTC | Outcome | Selected long | Selected short | Open positions before → after | Details |",
+              "|---|---|---|---|---|---:|---|"]
+    lines.extend([
+        f"| {r['strategy_path']} | {iso_utc(r['attempt_ts'])} | {r['outcome']} | "
+        f"{r['selected_long'] or '—'} | {r['selected_short'] or '—'} | "
+        f"{r['open_positions_before']} → {r['open_positions_after']} | {r['details']} |"
+        for r in latest_diagnostics
+    ] or ["| — | — | — | — | — | — | No rebalance attempt recorded |"])
+    lines += ["", "[Full rebalance attempt history](rebalance_diagnostics.csv)"]
+
     if positions and db.get_meta("last_rebalance_policy") != PORTFOLIO_POLICY:
         lines.append(
             "- Existing positions predate the current rolling 63-return / one-per-side policy; "

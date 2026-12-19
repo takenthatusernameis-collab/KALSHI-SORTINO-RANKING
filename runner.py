@@ -7,6 +7,7 @@ checks before the scheduled workflow invokes the engine.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import json
 import os
 from decimal import Decimal, ROUND_DOWN
 from typing import Any
@@ -46,74 +47,63 @@ def daily_returns(candles, cutoff_ts=None):
 
 
 def open_positions(db, longs, shorts, current, now_ts, rebalance_date):
-    """Open equal-notional long and short baskets or reject a one-sided book."""
+    """Prevalidate every selected leg, then insert the whole two-sided book."""
     equity = db.cash()
+    diagnostic = {
+        "target_equity": str(equity),
+        "selected_long": [item.get("ticker", "") for item in longs],
+        "selected_short": [item.get("ticker", "") for item in shorts],
+        "rejections": [],
+        "warnings": [],
+    }
     if equity <= 0 or not longs or not shorts:
+        diagnostic["rejections"].append(
+            "non_positive_equity" if equity <= 0 else "missing_long_or_short_candidates"
+        )
+        db.set_meta("equal_entry_diagnostic_json", json.dumps(diagnostic, sort_keys=True))
         return 0
 
-    def prepare(items, side):
-        remaining = list(items)
-        # Re-spread that side's 50% budget across the contracts that can meet
-        # minimum size and displayed top-of-book size.
-        while remaining:
-            target = equity / Decimal(2) / Decimal(len(remaining))
-            prepared = []
-            for item in remaining:
-                ticker = item["ticker"]
-                market = current[ticker]["market"]
-                price, source = core.position_execution_price(market, side, "open")
-                if price is None or price <= 0:
-                    continue
-                qty = target / price
-                if bool(market.get("fractional_trading_enabled", False)):
-                    qty = qty.quantize(Decimal("0.000001"), rounding=ROUND_DOWN)
-                else:
-                    qty = qty.to_integral_value(rounding=ROUND_DOWN)
-                minimum = core.positive_decimal(
-                    market.get("minimum_quantity_fp", market.get("minimum_quantity"))
-                ) or Decimal(0)
-                if qty <= 0 or qty < minimum:
-                    continue
-                bid, ask, bid_size, ask_size = core.valid_quotes(market)
-                displayed_size = ask_size if side == "long" else bid_size
-                displayed_price = ask if side == "long" else bid
-                if displayed_price is not None and displayed_size is not None and qty > displayed_size:
-                    continue
-                prepared.append((ticker, qty, price, source))
-            if len(prepared) == len(remaining):
-                return prepared
-            remaining = [
-                item for item in remaining
-                if any(prepared_item[0] == item["ticker"] for prepared_item in prepared)
-            ]
-            if not remaining:
-                return []
-        return []
-
-    long_prepared = prepare(longs, "long")
-    short_prepared = prepare(shorts, "short")
-    if not long_prepared or not short_prepared:
-        return 0
-
-    opened_by_side = {"long": 0, "short": 0}
-    for side, prepared in (("long", long_prepared), ("short", short_prepared)):
-        for ticker, quantity, price, source in prepared:
-            cursor = db.connection.execute("""
-                INSERT INTO positions(ticker,side,quantity,entry_price,entry_ts,rebalance_date,
-                    is_open,funding_pnl,entry_source)
-                VALUES(?,?,?,?,?,?,1,'0',?)
-            """, (ticker, side, str(quantity), str(price), now_ts, rebalance_date, source))
-            position_id = int(cursor.lastrowid)
-            db.append_trade(
-                now_ts, "OPEN", ticker, side, quantity, price, Decimal(0), position_id, source
+    prepared = []
+    for side, items in (("long", longs), ("short", shorts)):
+        target_per_slot = equity / Decimal(2) / Decimal(len(items))
+        for item in items:
+            ticker = str(item.get("ticker", ""))
+            order, reason = core.prepare_entry_order(
+                ticker, side, target_per_slot, current, now_ts
             )
-            opened_by_side[side] += 1
+            if reason:
+                diagnostic["rejections"].append({
+                    "ticker": ticker, "side": side, "reason": reason,
+                })
+            elif order is not None:
+                prepared.append(order)
+                if order["warning"]:
+                    diagnostic["warnings"].append({
+                        "ticker": ticker, "side": side, "warning": order["warning"],
+                    })
 
-    # A two-sided portfolio is mandatory. perform_daily_rebalance() flattens
-    # any partial opens when this returns zero.
-    if not opened_by_side["long"] or not opened_by_side["short"]:
+    expected = len(longs) + len(shorts)
+    if diagnostic["rejections"] or len(prepared) != expected:
+        db.set_meta("equal_entry_diagnostic_json", json.dumps(diagnostic, sort_keys=True))
         return 0
-    return opened_by_side["long"] + opened_by_side["short"]
+
+    for order in prepared:
+        cursor = db.connection.execute("""
+            INSERT INTO positions(ticker,side,quantity,entry_price,entry_ts,rebalance_date,
+                is_open,funding_pnl,entry_source)
+            VALUES(?,?,?,?,?,?,1,'0',?)
+        """, (
+            order["ticker"], order["side"], str(order["quantity"]), str(order["price"]),
+            now_ts, rebalance_date, order["source"],
+        ))
+        position_id = int(cursor.lastrowid)
+        db.append_trade(
+            now_ts, "OPEN", order["ticker"], order["side"], order["quantity"],
+            order["price"], Decimal(0), position_id, order["source"],
+        )
+    diagnostic["opened_positions"] = len(prepared)
+    db.set_meta("equal_entry_diagnostic_json", json.dumps(diagnostic, sort_keys=True))
+    return len(prepared)
 
 
 _original_sync_historical_data = core.sync_historical_data
