@@ -329,3 +329,5 @@ timestamp_utc,event_type,strategy_path,ticker,side,quantity,price_usd,notional_u
 2026-12-19T07:44:55+00:00,CLOSE,equal_exposure,KXSOLPERP,short,97.116630,6.0258,585.2053890540,,,,,,,-47.0724305610,34,ask
 2026-12-19T07:44:55+00:00,EQUITY,equal_exposure,,,,,,1061.146281648659040735761892,0,1061.146281648659040735761892,0,0,0,,,five_minute_snapshot
 2026-12-19T07:44:55+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1085.98773639445309686581,0,1085.98773639445309686581,0,0,0,,,five_minute_snapshot
+2026-12-19T13:36:43+00:00,EQUITY,equal_exposure,,,,,,1061.146281648659040735761892,0,1061.146281648659040735761892,0,0,0,,,five_minute_snapshot
+2026-12-19T13:36:43+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1085.98773639445309686581,0,1085.98773639445309686581,0,0,0,,,five_minute_snapshot
