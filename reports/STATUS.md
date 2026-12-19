@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-19T21:02:16+00:00
+- Last report generated: 2026-12-19T21:19:11+00:00
 - Last successful daily reset (UTC): 2026-12-18
 - Total margin markets in API catalogue: 153
 - True no-expiry PERP contracts tracked: 147
@@ -15,6 +15,14 @@
 - Rankable PERP markets at last reset: 23
 - Open paper positions: 0
 - Initial paper equity (USD): 1000
+
+## Latest rebalance diagnostics
+
+| Strategy | Attempt UTC | Outcome | Selected long | Selected short | Open positions before → after | Details |
+|---|---|---|---|---|---:|---|
+| — | — | — | — | — | — | No rebalance attempt recorded |
+
+[Full rebalance attempt history](rebalance_diagnostics.csv)
 - Latest marked equity (USD): 1061.14628165
 - Total return since initial capital: +6.1146%
 - Cash (USD): 1061.14628165
@@ -23,9 +31,9 @@
 - Short exposure (USD): 0.00000000
 - Net exposure (USD): +0.00000000
 - Maximum observed drawdown: -4.1762%
-- Equity observations: 67
+- Equity observations: 68
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-19T21:02:16+00:00
+- Latest equity mark: 2026-12-19T21:19:11+00:00
 
 ## Equity curve
 
@@ -79,8 +87,8 @@ Executed entry notional is actual contract quantity × entry price; target notio
 
 
 - Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
-- Last equal-exposure decision: 2026-12-18; status: insufficient_positions_opened:0.
-- Last inverse-volatility decision: 2026-12-17; status: inverse_pair_open_failed:0.
+- Last successful equal-exposure reset: 2026-12-18; latest attempt: not recorded.
+- Last successful inverse-volatility reset: 2026-12-17; latest attempt: not recorded.
 - Inverse-volatility sizing: leg weights proportional to 1 / realized daily volatility; risk multiplier matches the equal-exposure pair's estimated daily volatility over the latest up to 62 aligned returns.
 - Minimum aligned observations for risk sizing: 30; maximum leverage: 5.0x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.
 - The risk match is a historical estimate, not a guarantee of future realized risk. Each path maintains independent cash, positions, funding and P&L.
