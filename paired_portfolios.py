@@ -179,7 +179,7 @@ def _inverse_cash(db: core.PaperDatabase) -> Decimal:
         initial = Decimal(db.get_meta("initial_equity_usd", str(core.INITIAL_EQUITY)))
         db.set_meta("inverse_cash_usd", initial)
         db.set_meta("inverse_initial_equity_usd", initial)
-        db.connection.commit()
+        # Preserve any enclosing rebalance savepoint; outer runner/db.close commits.
         return initial
     return Decimal(value)
 

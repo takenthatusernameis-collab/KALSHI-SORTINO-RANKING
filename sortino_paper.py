@@ -357,7 +357,8 @@ class PaperDatabase:
         if value is None:
             self.set_meta("cash_usd", INITIAL_EQUITY)
             self.set_meta("initial_equity_usd", INITIAL_EQUITY)
-            self.connection.commit()
+            # Do not commit here: cash() may be called inside a rebalance
+            # savepoint. The caller owns the surrounding transaction.
             return INITIAL_EQUITY
         return Decimal(value)
 

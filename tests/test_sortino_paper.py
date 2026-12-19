@@ -242,7 +242,7 @@ class HumanReadableCurveTests(unittest.TestCase):
 
 
 class DailyRebalanceTests(unittest.TestCase):
-    def test_legacy_positions_are_flattened_when_no_eligible_pair_exists(self):
+    def test_existing_positions_are_preserved_when_no_eligible_pair_exists(self):
         with tempfile.TemporaryDirectory() as temp:
             db = PaperDatabase(Path(temp) / "rebalance.sqlite3")
             db.set_cash(Decimal("1000"))
@@ -274,12 +274,24 @@ class DailyRebalanceTests(unittest.TestCase):
 
             self.assertFalse(opened)
             self.assertIn("no_eligible_long_short_pair", status)
-            self.assertEqual(db.open_positions(), [])
-            closed = db.connection.execute(
+            positions = db.open_positions()
+            self.assertEqual(len(positions), 1)
+            self.assertEqual(positions[0]["ticker"], "OLDPERP")
+            unchanged = db.connection.execute(
                 "SELECT is_open,exit_price FROM positions WHERE ticker='OLDPERP'"
             ).fetchone()
-            self.assertEqual(closed["is_open"], 0)
-            self.assertEqual(Decimal(closed["exit_price"]), Decimal("99"))
+            self.assertEqual(unchanged["is_open"], 1)
+            self.assertIsNone(unchanged["exit_price"])
+            self.assertEqual(db.connection.execute(
+                "SELECT COUNT(*) FROM trades WHERE event='CLOSE'"
+            ).fetchone()[0], 0)
+            diagnostic = db.connection.execute("""
+                SELECT outcome,open_positions_before,open_positions_after
+                FROM rebalance_diagnostics WHERE strategy_path='equal_exposure'
+            """).fetchone()
+            self.assertEqual(diagnostic["outcome"], "no_eligible_pair")
+            self.assertEqual(diagnostic["open_positions_before"], 1)
+            self.assertEqual(diagnostic["open_positions_after"], 1)
             db.close()
 
 
