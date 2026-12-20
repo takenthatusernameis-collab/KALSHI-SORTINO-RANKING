@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-19T23:26:43+00:00
+- Last report generated: 2026-12-20T02:03:21+00:00
 - Last successful daily reset (UTC): 2026-12-19
 - Total margin markets in API catalogue: 153
 - True no-expiry PERP contracts tracked: 147
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-19T21:38:32+00:00 | success | KXVVVPERP | KXSOLPERP | 0 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXSOLPERP\"], \"warnings\": []}", "leverage_used": 1.2160966434661733, "opened_positions": 2} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1055.17949730
-- Total return since initial capital: +5.5179%
+- Latest marked equity (USD): 1081.96450376
+- Total return since initial capital: +8.1965%
 - Cash (USD): 1061.14628165
-- Unrealized P&L (USD): -5.96678435
-- Long exposure (USD): 524.44766552
-- Short exposure (USD): 530.41444550
-- Net exposure (USD): -5.96677998
+- Unrealized P&L (USD): +20.81822211
+- Long exposure (USD): 549.53997247
+- Short exposure (USD): 528.72174599
+- Net exposure (USD): +20.81822649
 - Maximum observed drawdown: -4.1762%
-- Equity observations: 71
+- Equity observations: 72
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-19T23:26:43+00:00
+- Latest equity mark: 2026-12-20T02:03:21+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1055.179497 | +5.5179% | 2 |
-| Inverse volatility, risk-matched | 1080.815571 | +8.0816% | 2 |
+| Equal exposure (50% long / 50% short) | 1081.964504 | +8.1965% | 2 |
+| Inverse volatility, risk-matched | 1105.758725 | +10.5759% | 2 |
 
 ### Current inverse-volatility leg sizes
 
