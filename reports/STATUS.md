@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-20T13:51:04+00:00
+- Last report generated: 2026-12-20T17:58:09+00:00
 - Last successful daily reset (UTC): 2026-12-20
 - Total margin markets in API catalogue: 153
 - True no-expiry PERP contracts tracked: 147
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-20T07:53:49+00:00 | success | KXVVVPERP | KXSOLPERP | 2 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXSOLPERP\"], \"warnings\": []}", "leverage_used": 1.2160966434661733, "opened_positions": 2} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1103.43771429
-- Total return since initial capital: +10.3438%
+- Latest marked equity (USD): 1090.76402177
+- Total return since initial capital: +9.0764%
 - Cash (USD): 1079.13371941
-- Unrealized P&L (USD): +24.30399488
-- Long exposure (USD): 578.06688653
-- Short exposure (USD): 553.76289283
-- Net exposure (USD): +24.30399370
+- Unrealized P&L (USD): +11.63030236
+- Long exposure (USD): 554.69643679
+- Short exposure (USD): 543.06613561
+- Net exposure (USD): +11.63030118
 - Maximum observed drawdown: -4.1762%
-- Equity observations: 74
+- Equity observations: 75
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-20T13:51:04+00:00
+- Latest equity mark: 2026-12-20T17:58:09+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1103.437714 | +10.3438% | 2 |
-| Inverse volatility, risk-matched | 1116.439824 | +11.6440% | 2 |
+| Equal exposure (50% long / 50% short) | 1090.764022 | +9.0764% | 2 |
+| Inverse volatility, risk-matched | 1112.882966 | +11.2883% | 2 |
 
 ### Current inverse-volatility leg sizes
 
