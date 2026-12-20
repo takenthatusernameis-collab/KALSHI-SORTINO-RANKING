@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-20T07:53:49+00:00
+- Last report generated: 2026-12-20T13:51:04+00:00
 - Last successful daily reset (UTC): 2026-12-20
 - Total margin markets in API catalogue: 153
 - True no-expiry PERP contracts tracked: 147
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-20T07:53:49+00:00 | success | KXVVVPERP | KXSOLPERP | 2 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXSOLPERP\"], \"warnings\": []}", "leverage_used": 1.2160966434661733, "opened_positions": 2} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1078.55898501
-- Total return since initial capital: +7.8559%
+- Latest marked equity (USD): 1103.43771429
+- Total return since initial capital: +10.3438%
 - Cash (USD): 1079.13371941
-- Unrealized P&L (USD): -0.57473440
-- Long exposure (USD): 539.07350128
-- Short exposure (USD): 539.64823686
-- Net exposure (USD): -0.57473558
+- Unrealized P&L (USD): +24.30399488
+- Long exposure (USD): 578.06688653
+- Short exposure (USD): 553.76289283
+- Net exposure (USD): +24.30399370
 - Maximum observed drawdown: -4.1762%
-- Equity observations: 73
+- Equity observations: 74
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-20T07:53:49+00:00
+- Latest equity mark: 2026-12-20T13:51:04+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1078.558985 | +7.8559% | 2 |
-| Inverse volatility, risk-matched | 1104.517001 | +10.4517% | 2 |
+| Equal exposure (50% long / 50% short) | 1103.437714 | +10.3438% | 2 |
+| Inverse volatility, risk-matched | 1116.439824 | +11.6440% | 2 |
 
 ### Current inverse-volatility leg sizes
 
