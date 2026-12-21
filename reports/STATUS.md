@@ -1,9 +1,9 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-21T13:28:21+00:00
+- Last report generated: 2026-12-21T21:46:24+00:00
 - Last successful daily reset (UTC): 2026-12-21
-- Total margin markets in API catalogue: 153
-- True no-expiry PERP contracts tracked: 147
+- Total margin markets in API catalogue: 151
+- True no-expiry PERP contracts tracked: 145
 - Non-perpetual futures excluded from ranking: 6
 - Active, non-halted PERP contracts: 141
 - PERP contracts passing the Sortino history gate: 26
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-21T05:35:02+00:00 | success | KXVVVPERP | KXBTCPERP | 2 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXBTCPERP\"], \"warnings\": []}", "leverage_used": 1.211075779190458, "opened_positions": 2} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1099.36828029
-- Total return since initial capital: +9.9368%
+- Latest marked equity (USD): 1087.90571970
+- Total return since initial capital: +8.7906%
 - Cash (USD): 1108.19501751
-- Unrealized P&L (USD): -8.82673722
-- Long exposure (USD): 538.71290050
-- Short exposure (USD): 547.53963371
-- Net exposure (USD): -8.82673321
+- Unrealized P&L (USD): -20.28929781
+- Long exposure (USD): 524.62232487
+- Short exposure (USD): 544.91161867
+- Net exposure (USD): -20.28929380
 - Maximum observed drawdown: -4.1762%
-- Equity observations: 79
+- Equity observations: 80
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-21T13:28:21+00:00
+- Latest equity mark: 2026-12-21T21:46:24+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1099.368280 | +9.9368% | 2 |
-| Inverse volatility, risk-matched | 1132.335058 | +13.2335% | 2 |
+| Equal exposure (50% long / 50% short) | 1087.905720 | +8.7906% | 2 |
+| Inverse volatility, risk-matched | 1124.179624 | +12.4180% | 2 |
 
 ### Current inverse-volatility leg sizes
 
