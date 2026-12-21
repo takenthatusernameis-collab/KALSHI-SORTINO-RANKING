@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-20T21:00:08+00:00
+- Last report generated: 2026-12-21T00:13:30+00:00
 - Last successful daily reset (UTC): 2026-12-20
 - Total margin markets in API catalogue: 153
 - True no-expiry PERP contracts tracked: 147
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-20T07:53:49+00:00 | success | KXVVVPERP | KXSOLPERP | 2 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXSOLPERP\"], \"warnings\": []}", "leverage_used": 1.2160966434661733, "opened_positions": 2} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1120.46747516
-- Total return since initial capital: +12.0467%
+- Latest marked equity (USD): 1107.63798508
+- Total return since initial capital: +10.7638%
 - Cash (USD): 1079.13371941
-- Unrealized P&L (USD): +41.33375575
-- Long exposure (USD): 583.67652537
-- Short exposure (USD): 542.34277080
-- Net exposure (USD): +41.33375457
+- Unrealized P&L (USD): +28.50426567
+- Long exposure (USD): 563.61338712
+- Short exposure (USD): 535.10912264
+- Net exposure (USD): +28.50426449
 - Maximum observed drawdown: -4.1762%
-- Equity observations: 76
+- Equity observations: 77
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-20T21:00:08+00:00
+- Latest equity mark: 2026-12-21T00:13:30+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1120.467475 | +12.0467% | 2 |
-| Inverse volatility, risk-matched | 1139.732989 | +13.9733% | 2 |
+| Equal exposure (50% long / 50% short) | 1107.637985 | +10.7638% | 2 |
+| Inverse volatility, risk-matched | 1133.552306 | +13.3552% | 2 |
 
 ### Current inverse-volatility leg sizes
 
