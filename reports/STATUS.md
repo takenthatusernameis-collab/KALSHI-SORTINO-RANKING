@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-21T21:46:24+00:00
+- Last report generated: 2026-12-22T02:52:46+00:00
 - Last successful daily reset (UTC): 2026-12-21
 - Total margin markets in API catalogue: 151
 - True no-expiry PERP contracts tracked: 145
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-21T05:35:02+00:00 | success | KXVVVPERP | KXBTCPERP | 2 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXBTCPERP\"], \"warnings\": []}", "leverage_used": 1.211075779190458, "opened_positions": 2} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1087.90571970
-- Total return since initial capital: +8.7906%
+- Latest marked equity (USD): 1093.16383989
+- Total return since initial capital: +9.3164%
 - Cash (USD): 1108.19501751
-- Unrealized P&L (USD): -20.28929781
-- Long exposure (USD): 524.62232487
-- Short exposure (USD): 544.91161867
-- Net exposure (USD): -20.28929380
+- Unrealized P&L (USD): -15.03117762
+- Long exposure (USD): 537.88615754
+- Short exposure (USD): 552.91733115
+- Net exposure (USD): -15.03117361
 - Maximum observed drawdown: -4.1762%
-- Equity observations: 80
+- Equity observations: 81
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-21T21:46:24+00:00
+- Latest equity mark: 2026-12-22T02:52:46+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1087.905720 | +8.7906% | 2 |
-| Inverse volatility, risk-matched | 1124.179624 | +12.4180% | 2 |
+| Equal exposure (50% long / 50% short) | 1093.163840 | +9.3164% | 2 |
+| Inverse volatility, risk-matched | 1122.985719 | +12.2986% | 2 |
 
 ### Current inverse-volatility leg sizes
 
