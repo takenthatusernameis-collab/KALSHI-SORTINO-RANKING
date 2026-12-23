@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-22T21:55:12+00:00
+- Last report generated: 2026-12-23T01:49:50+00:00
 - Last successful daily reset (UTC): 2026-12-22
 - Total margin markets in API catalogue: 151
 - True no-expiry PERP contracts tracked: 145
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-22T09:37:20+00:00 | success | KXVVVPERP | KXSOLPERP | 2 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXSOLPERP\"], \"warnings\": []}", "leverage_used": 1.2164357241338686, "opened_positions": 2} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1061.72367410
-- Total return since initial capital: +6.1724%
+- Latest marked equity (USD): 1058.41513157
+- Total return since initial capital: +5.8415%
 - Cash (USD): 1083.75725649
-- Unrealized P&L (USD): -22.03358239
-- Long exposure (USD): 556.50756122
-- Short exposure (USD): 578.54114173
-- Net exposure (USD): -22.03358051
-- Maximum observed drawdown: -5.2428%
-- Equity observations: 84
+- Unrealized P&L (USD): -25.34212493
+- Long exposure (USD): 528.88945712
+- Short exposure (USD): 554.23158017
+- Net exposure (USD): -25.34212304
+- Maximum observed drawdown: -5.5381%
+- Equity observations: 85
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-22T21:55:12+00:00
+- Latest equity mark: 2026-12-23T01:49:50+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1061.723674 | +6.1724% | 2 |
-| Inverse volatility, risk-matched | 1069.126761 | +6.9127% | 2 |
+| Equal exposure (50% long / 50% short) | 1058.415132 | +5.8415% | 2 |
+| Inverse volatility, risk-matched | 1083.764752 | +8.3765% | 2 |
 
 ### Current inverse-volatility leg sizes
 
