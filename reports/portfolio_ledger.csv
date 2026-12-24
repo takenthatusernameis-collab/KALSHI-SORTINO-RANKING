@@ -469,3 +469,7 @@ timestamp_utc,event_type,strategy_path,ticker,side,quantity,price_usd,notional_u
 2026-12-24T05:00:00+00:00,FUNDING,inverse_volatility_risk_matched,KXVVVPERP,long,142.951334,3.2097,458.8308967398,,,,,,,-0E-10,25,Settled Kalshi funding; positive funding is paid by longs and received by shorts
 2026-12-24T06:49:44+00:00,EQUITY,equal_exposure,,,,,,1109.478670781744482497166539,6.9092912753,1116.387962057044482497166539,567.4039798104,560.4946873083,6.9092925021,,,five_minute_snapshot
 2026-12-24T06:49:44+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1123.911858942128140124027797,-11.0805082101,1112.831350732028140124027797,466.2500709744,2092.5823809681,-1626.3323099937,,,five_minute_snapshot
+2026-12-24T13:00:00+00:00,FUNDING,equal_exposure,KXVVVPERP,long,173.964919,3.3943,590.4891245617,,,,,,,-0E-10,43,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-24T13:00:00+00:00,FUNDING,inverse_volatility_risk_matched,KXVVVPERP,long,142.951334,3.3943,485.2197129962,,,,,,,-0E-10,25,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-24T14:27:13+00:00,EQUITY,equal_exposure,,,,,,1109.478670781744482497166539,27.3214931483,1136.800163930044482497166539,587.0272226736,559.7057282985,27.3214943751,,,five_minute_snapshot
+2026-12-24T14:27:13+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1123.911858942128140124027797,7.9899461937,1131.901805135828140124027797,482.3749814496,2089.6368370395,-1607.2618555899,,,five_minute_snapshot
