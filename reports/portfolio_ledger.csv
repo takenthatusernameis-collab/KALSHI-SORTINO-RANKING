@@ -461,5 +461,11 @@ timestamp_utc,event_type,strategy_path,ticker,side,quantity,price_usd,notional_u
 2026-12-23T20:44:18+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1123.911858942128140124027797,-0.4604244531,1123.451434489028140124027797,455.5716063246,2071.2838325613,-1615.7122262367,,,five_minute_snapshot
 2026-12-23T20:44:18+00:00,OPEN,inverse_volatility_risk_matched,KXVVVPERP,long,142.951334,3.1888,455.8432138592,,,,,,,0,25,inverse-volatility risk-matched path; leverage=2.2483419968972904
 2026-12-23T20:44:18+00:00,OPEN,inverse_volatility_risk_matched,KXCOPPERPERP,short,377.633837,5.4844,2071.0950156428,,,,,,,0,26,inverse-volatility risk-matched path; leverage=2.2483419968972904
+2026-12-23T21:00:00+00:00,FUNDING,equal_exposure,KXVVVPERP,long,173.964919,3.1888,554.7393337072,,,,,,,-0E-10,43,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-23T21:00:00+00:00,FUNDING,inverse_volatility_risk_matched,KXVVVPERP,long,142.951334,3.1888,455.8432138592,,,,,,,-0E-10,25,Settled Kalshi funding; positive funding is paid by longs and received by shorts
 2026-12-24T00:51:29+00:00,EQUITY,equal_exposure,,,,,,1109.478670781744482497166539,6.5725902902,1116.051261071944482497166539,562.0806532890,555.5080617720,6.5725915170,,,five_minute_snapshot
 2026-12-24T00:51:29+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1123.911858942128140124027797,3.1625291336,1127.074388075728140124027797,461.8757601540,2073.9650328040,-1612.0892726500,,,five_minute_snapshot
+2026-12-24T05:00:00+00:00,FUNDING,equal_exposure,KXVVVPERP,long,173.964919,3.2097,558.3752005143,,,,,,,-0E-10,43,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-24T05:00:00+00:00,FUNDING,inverse_volatility_risk_matched,KXVVVPERP,long,142.951334,3.2097,458.8308967398,,,,,,,-0E-10,25,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-24T06:49:44+00:00,EQUITY,equal_exposure,,,,,,1109.478670781744482497166539,6.9092912753,1116.387962057044482497166539,567.4039798104,560.4946873083,6.9092925021,,,five_minute_snapshot
+2026-12-24T06:49:44+00:00,EQUITY,inverse_volatility_risk_matched,,,,,,1123.911858942128140124027797,-11.0805082101,1112.831350732028140124027797,466.2500709744,2092.5823809681,-1626.3323099937,,,five_minute_snapshot
