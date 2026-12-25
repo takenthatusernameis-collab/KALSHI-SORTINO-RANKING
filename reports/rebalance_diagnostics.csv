@@ -19,3 +19,5 @@ equal_exposure,2026-12-24T14:27:13+00:00,2026-12-24,KXVVVPERP,KXCOPPERPERP,repla
 inverse_volatility_risk_matched,2026-12-24T14:27:13+00:00,2026-12-24,KXVVVPERP,KXCOPPERPERP,replacement_entry_rejected,"{""rejections"": [{""reason"": ""insufficient_displayed_size:378.918356>18.07"", ""side"": ""short"", ""ticker"": ""KXCOPPERPERP""}], ""selected_long"": [""KXVVVPERP""], ""selected_short"": [""KXCOPPERPERP""], ""warnings"": []}",2,2
 equal_exposure,2026-12-24T20:05:54+00:00,2026-12-24,KXVVVPERP,KXSOLPERP,existing_book_close_blocked,"{""reason"": ""held_market_closed"", ""ticker"": ""KXCOPPERPERP""}",2,2
 inverse_volatility_risk_matched,2026-12-24T20:05:54+00:00,2026-12-24,KXVVVPERP,KXSOLPERP,existing_book_close_blocked,"{""reason"": ""held_market_closed"", ""ticker"": ""KXCOPPERPERP""}",2,2
+equal_exposure,2026-12-25T05:43:30+00:00,2026-12-25,KXVVVPERP,KXSOLPERP,existing_book_close_blocked,"{""reason"": ""held_market_closed"", ""ticker"": ""KXCOPPERPERP""}",2,2
+inverse_volatility_risk_matched,2026-12-25T05:43:30+00:00,2026-12-25,KXVVVPERP,KXSOLPERP,existing_book_close_blocked,"{""reason"": ""held_market_closed"", ""ticker"": ""KXCOPPERPERP""}",2,2
