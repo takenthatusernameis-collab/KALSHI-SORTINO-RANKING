@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-26T19:46:02+00:00
+- Last report generated: 2026-12-26T23:02:22+00:00
 - Last successful daily reset (UTC): 2026-12-23
 - Total margin markets in API catalogue: 151
 - True no-expiry PERP contracts tracked: 145
@@ -20,21 +20,21 @@
 
 | Strategy | Attempt UTC | Outcome | Selected long | Selected short | Open positions before → after | Details |
 |---|---|---|---|---|---:|---|
-| equal_exposure | 2026-12-26T19:46:02+00:00 | existing_book_close_blocked | KXVVVPERP | KXSOLPERP | 2 → 2 | {"reason": "held_market_closed", "ticker": "KXCOPPERPERP"} |
-| inverse_volatility_risk_matched | 2026-12-26T19:46:02+00:00 | existing_book_close_blocked | KXVVVPERP | KXSOLPERP | 2 → 2 | {"reason": "held_market_closed", "ticker": "KXCOPPERPERP"} |
+| equal_exposure | 2026-12-26T23:02:22+00:00 | existing_book_close_blocked | KXVVVPERP | KXSOLPERP | 2 → 2 | {"reason": "held_market_closed", "ticker": "KXCOPPERPERP"} |
+| inverse_volatility_risk_matched | 2026-12-26T23:02:22+00:00 | existing_book_close_blocked | KXVVVPERP | KXSOLPERP | 2 → 2 | {"reason": "held_market_closed", "ticker": "KXCOPPERPERP"} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1128.44834715
-- Total return since initial capital: +12.8448%
-- Cash (USD): 1109.96901085
-- Unrealized P&L (USD): +18.47933630
-- Long exposure (USD): 576.29358717
+- Latest marked equity (USD): 1127.18227224
+- Total return since initial capital: +12.7182%
+- Cash (USD): 1110.11205178
+- Unrealized P&L (USD): +17.07022045
+- Long exposure (USD): 574.88447133
 - Short exposure (USD): 557.81424965
-- Net exposure (USD): +18.47933752
+- Net exposure (USD): +17.07022168
 - Maximum observed drawdown: -5.5381%
-- Equity observations: 101
+- Equity observations: 102
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-26T19:46:02+00:00
+- Latest equity mark: 2026-12-26T23:02:22+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1128.448347 | +12.8448% | 2 |
-| Inverse volatility, risk-matched | 1130.587247 | +13.0587% | 2 |
+| Equal exposure (50% long / 50% short) | 1127.182272 | +12.7182% | 2 |
+| Inverse volatility, risk-matched | 1129.546881 | +12.9547% | 2 |
 
 ### Current inverse-volatility leg sizes
 
@@ -90,8 +90,8 @@ Executed entry notional is actual contract quantity × entry price; target notio
 
 
 - Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
-- Last successful equal-exposure reset: 2026-12-23; latest attempt: 2026-12-26T19:46:02+00:00 (existing_book_close_blocked).
-- Last successful inverse-volatility reset: 2026-12-23; latest attempt: 2026-12-26T19:46:02+00:00 (existing_book_close_blocked).
+- Last successful equal-exposure reset: 2026-12-23; latest attempt: 2026-12-26T23:02:22+00:00 (existing_book_close_blocked).
+- Last successful inverse-volatility reset: 2026-12-23; latest attempt: 2026-12-26T23:02:22+00:00 (existing_book_close_blocked).
 - Inverse-volatility sizing: leg weights proportional to 1 / realized daily volatility; risk multiplier matches the equal-exposure pair's estimated daily volatility over the latest up to 62 aligned returns.
 - Minimum aligned observations for risk sizing: 30; maximum leverage: 5.0x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.
 - The risk match is a historical estimate, not a guarantee of future realized risk. Each path maintains independent cash, positions, funding and P&L.
