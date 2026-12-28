@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-27T23:57:00+00:00
+- Last report generated: 2026-12-28T03:59:57+00:00
 - Last successful daily reset (UTC): 2026-12-27
 - Total margin markets in API catalogue: 151
 - True no-expiry PERP contracts tracked: 145
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-27T23:57:00+00:00 | success | KXVVVPERP | KXCOPPERPERP | 2 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXCOPPERPERP\"], \"warnings\": []}", "leverage_used": 2.2812079740659628, "opened_positions": 2} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1110.20914576
-- Total return since initial capital: +11.0209%
+- Latest marked equity (USD): 1128.39205119
+- Total return since initial capital: +12.8392%
 - Cash (USD): 1110.86803789
-- Unrealized P&L (USD): -0.65889213
-- Long exposure (USD): 554.86547356
-- Short exposure (USD): 555.52436436
-- Net exposure (USD): -0.65889080
+- Unrealized P&L (USD): +17.52401330
+- Long exposure (USD): 567.59743608
+- Short exposure (USD): 550.07342144
+- Net exposure (USD): +17.52401464
 - Maximum observed drawdown: -5.5381%
-- Equity observations: 107
+- Equity observations: 108
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-27T23:57:00+00:00
+- Latest equity mark: 2026-12-28T03:59:57+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1110.209146 | +11.0209% | 2 |
-| Inverse volatility, risk-matched | 1109.649236 | +10.9649% | 2 |
+| Equal exposure (50% long / 50% short) | 1128.392051 | +12.8392% | 2 |
+| Inverse volatility, risk-matched | 1140.532786 | +14.0533% | 2 |
 
 ### Current inverse-volatility leg sizes
 
