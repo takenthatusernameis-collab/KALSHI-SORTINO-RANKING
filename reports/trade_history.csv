@@ -343,3 +343,13 @@ timestamp_utc,strategy_path,event,ticker,side,quantity,price_usd,notional_usd,pn
 2026-12-27T23:57:00+00:00,inverse_volatility_risk_matched,CLOSE,KXCOPPERPERP,short,377.633837,5.5341,2089.8634173417,-18.7684016989,26,ask
 2026-12-27T23:57:00+00:00,inverse_volatility_risk_matched,OPEN,KXVVVPERP,long,142.525356,3.2239,459.4874952084,0,27,inverse-volatility risk-matched path; leverage=2.2812079740659628
 2026-12-27T23:57:00+00:00,inverse_volatility_risk_matched,OPEN,KXCOPPERPERP,short,374.786840,5.5330,2073.6955857200,0,28,inverse-volatility risk-matched path; leverage=2.2812079740659628
+2026-12-28T05:00:00+00:00,equal_exposure,FUNDING,KXVVVPERP,long,172.286367,3.2695,563.2902769065,0.09416314341427704818857035,45,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-28T05:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXVVVPERP,long,142.525356,3.2695,465.9866514420,0.07789725775109583554980380,27,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-28T12:50:07+00:00,equal_exposure,CLOSE,KXVVVPERP,long,172.286367,3.2622,562.0325864274,6.5985678561,45,bid
+2026-12-28T12:50:07+00:00,equal_exposure,CLOSE,KXCOPPERPERP,short,100.385689,5.4732,549.4309530348,6.0030642022,46,ask
+2026-12-28T12:50:07+00:00,equal_exposure,OPEN,KXVVVPERP,long,172.056573,3.2651,561.7819165023,0,47,ask
+2026-12-28T12:50:07+00:00,equal_exposure,OPEN,KXCOPPERPERP,short,102.664823,5.4720,561.7819114560,0,48,bid
+2026-12-28T12:50:07+00:00,inverse_volatility_risk_matched,CLOSE,KXVVVPERP,long,142.525356,3.2622,464.9462163432,5.4587211348,27,bid
+2026-12-28T12:50:07+00:00,inverse_volatility_risk_matched,CLOSE,KXCOPPERPERP,short,374.786840,5.4732,2051.2833326880,22.4122530320,28,ask
+2026-12-28T12:50:07+00:00,inverse_volatility_risk_matched,OPEN,KXVVVPERP,long,142.584513,3.2651,465.5526933963,0,29,inverse-volatility risk-matched path; leverage=2.287733401925721
+2026-12-28T12:50:07+00:00,inverse_volatility_risk_matched,OPEN,KXCOPPERPERP,short,390.865526,5.4720,2138.8161582720,0,30,inverse-volatility risk-matched path; leverage=2.287733401925721

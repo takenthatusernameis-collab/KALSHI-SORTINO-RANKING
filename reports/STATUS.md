@@ -1,18 +1,18 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-28T03:59:57+00:00
-- Last successful daily reset (UTC): 2026-12-27
+- Last report generated: 2026-12-28T12:50:07+00:00
+- Last successful daily reset (UTC): 2026-12-28
 - Total margin markets in API catalogue: 151
 - True no-expiry PERP contracts tracked: 145
 - Non-perpetual futures excluded from ranking: 6
 - Active, non-halted PERP contracts: 144
-- PERP contracts passing the Sortino history gate: 26
+- PERP contracts passing the Sortino history gate: 27
 - Rolling Sortino lookback: latest 63 valid daily-equivalent return observations
 - Minimum daily-equivalent return observations for ranking: 63
 - Positions selected per side: 1
 - Current configured ranking policy (next eligible daily decision): rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short
 - Policy used at last successful reset: rolling 63-observation daily-equivalent Sortino; at least 63 valid daily-equivalent returns; one long and one short
-- Rankable PERP markets at last reset: 26
+- Rankable PERP markets at last reset: 27
 - Open paper positions: 2
 - Initial paper equity (USD): 1000
 
@@ -20,21 +20,21 @@
 
 | Strategy | Attempt UTC | Outcome | Selected long | Selected short | Open positions before → after | Details |
 |---|---|---|---|---|---:|---|
-| equal_exposure | 2026-12-27T23:57:00+00:00 | success | KXVVVPERP | KXCOPPERPERP | 2 → 2 | {"entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXCOPPERPERP\"], \"target_equity\": \"1110.868037890826921982211168\", \"warnings\": []}", "opened_positions": 2} |
-| inverse_volatility_risk_matched | 2026-12-27T23:57:00+00:00 | success | KXVVVPERP | KXCOPPERPERP | 2 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXCOPPERPERP\"], \"warnings\": []}", "leverage_used": 2.2812079740659628, "opened_positions": 2} |
+| equal_exposure | 2026-12-28T12:50:07+00:00 | success | KXVVVPERP | KXCOPPERPERP | 2 → 2 | {"entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXCOPPERPERP\"], \"target_equity\": \"1123.563833092541199030399738\", \"warnings\": []}", "opened_positions": 2} |
+| inverse_volatility_risk_matched | 2026-12-28T12:50:07+00:00 | success | KXVVVPERP | KXCOPPERPERP | 2 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXCOPPERPERP\"], \"warnings\": []}", "leverage_used": 2.287733401925721, "opened_positions": 2} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1128.39205119
-- Total return since initial capital: +12.8392%
-- Cash (USD): 1110.86803789
-- Unrealized P&L (USD): +17.52401330
-- Long exposure (USD): 567.59743608
-- Short exposure (USD): 550.07342144
-- Net exposure (USD): +17.52401464
+- Latest marked equity (USD): 1123.39871569
+- Total return since initial capital: +12.3399%
+- Cash (USD): 1123.56383309
+- Unrealized P&L (USD): -0.16511740
+- Long exposure (USD): 561.62706559
+- Short exposure (USD): 561.79217794
+- Net exposure (USD): -0.16511235
 - Maximum observed drawdown: -5.5381%
-- Equity observations: 108
+- Equity observations: 109
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-28T03:59:57+00:00
+- Latest equity mark: 2026-12-28T12:50:07+00:00
 
 ## Equity curve
 
@@ -51,8 +51,8 @@
 
 | Ticker | Side | Quantity | Entry price | Entry time (UTC) |
 |---|---:|---:|---:|---|
-| KXCOPPERPERP | short | 100.385689 | 5.5330 | 2026-12-27T23:57:00+00:00 |
-| KXVVVPERP | long | 172.286367 | 3.2239 | 2026-12-27T23:57:00+00:00 |
+| KXCOPPERPERP | short | 102.664823 | 5.4720 | 2026-12-28T12:50:07+00:00 |
+| KXVVVPERP | long | 172.056573 | 3.2651 | 2026-12-28T12:50:07+00:00 |
 
 ## Data-quality warnings
 
@@ -76,22 +76,22 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1128.392051 | +12.8392% | 2 |
-| Inverse volatility, risk-matched | 1140.532786 | +14.0533% | 2 |
+| Equal exposure (50% long / 50% short) | 1123.398716 | +12.3399% | 2 |
+| Inverse volatility, risk-matched | 1138.238337 | +13.8238% | 2 |
 
 ### Current inverse-volatility leg sizes
 
 | Ticker | Side | Gross allocation | Contracts | Entry price | Executed entry notional (USD) | Target notional (USD) | Leverage |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| KXCOPPERPERP | short | 81.86% | 374.78684 | 5.533 | 2073.70 | 2073.70 | 2.2812x |
-| KXVVVPERP | long | 18.14% | 142.525356 | 3.2239 | 459.49 | 459.49 | 2.2812x |
+| KXCOPPERPERP | short | 82.12% | 390.865526 | 5.472 | 2138.82 | 2138.82 | 2.2877x |
+| KXVVVPERP | long | 17.88% | 142.584513 | 3.2651 | 465.55 | 465.55 | 2.2877x |
 
 Executed entry notional is actual contract quantity × entry price; target notional is the pre-rounding sizing target. Gross allocation is each leg's share of the pair's total notional.
 
 
 - Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
-- Last successful equal-exposure reset: 2026-12-27; latest attempt: 2026-12-27T23:57:00+00:00 (success).
-- Last successful inverse-volatility reset: 2026-12-27; latest attempt: 2026-12-27T23:57:00+00:00 (success).
+- Last successful equal-exposure reset: 2026-12-28; latest attempt: 2026-12-28T12:50:07+00:00 (success).
+- Last successful inverse-volatility reset: 2026-12-28; latest attempt: 2026-12-28T12:50:07+00:00 (success).
 - Inverse-volatility sizing: leg weights proportional to 1 / realized daily volatility; risk multiplier matches the equal-exposure pair's estimated daily volatility over the latest up to 62 aligned returns.
 - Minimum aligned observations for risk sizing: 30; maximum leverage: 5.0x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.
 - The risk match is a historical estimate, not a guarantee of future realized risk. Each path maintains independent cash, positions, funding and P&L.
@@ -110,9 +110,9 @@ Executed entry notional is actual contract quantity × entry price; target notio
 
 
 - Latest pair: KXVVVPERP long / KXCOPPERPERP short.
-- Inverse-vol weights: long 0.1814, short 0.8186.
-- Risk target: 2.808572% daily; estimated after leverage: 2.808572%.
-- Leverage used: 2.2812x (raw 2.2812x); cap hit: no.
+- Inverse-vol weights: long 0.1788, short 0.8212.
+- Risk target: 2.792534% daily; estimated after leverage: 2.792534%.
+- Leverage used: 2.2877x (raw 2.2877x); cap hit: no.
 
 - Daily-decision marker reset audit: 2026-12-09T06:25:37+00:00 UTC; reason: one_time_marked_commit_trigger.
 - Previous equal-exposure completion date: 2026-12-08.
