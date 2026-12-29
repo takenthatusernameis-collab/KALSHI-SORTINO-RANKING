@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-28T23:02:48+00:00
+- Last report generated: 2026-12-29T04:36:31+00:00
 - Last successful daily reset (UTC): 2026-12-28
 - Total margin markets in API catalogue: 151
 - True no-expiry PERP contracts tracked: 145
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-28T12:50:07+00:00 | success | KXVVVPERP | KXCOPPERPERP | 2 → 2 | {"common_return_observations": 62, "entry_validation": "{\"opened_positions\": 2, \"rejections\": [], \"selected_long\": [\"KXVVVPERP\"], \"selected_short\": [\"KXCOPPERPERP\"], \"warnings\": []}", "leverage_used": 2.287733401925721, "opened_positions": 2} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1182.35071639
-- Total return since initial capital: +18.2351%
+- Latest marked equity (USD): 1208.32002902
+- Total return since initial capital: +20.8320%
 - Cash (USD): 1123.64102984
-- Unrealized P&L (USD): +58.70968655
-- Long exposure (USD): 621.21025682
-- Short exposure (USD): 562.50056522
-- Net exposure (USD): +58.70969160
+- Unrealized P&L (USD): +84.67899919
+- Long exposure (USD): 648.25755009
+- Short exposure (USD): 563.57854586
+- Net exposure (USD): +84.67900423
 - Maximum observed drawdown: -5.5381%
-- Equity observations: 110
+- Equity observations: 111
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-28T23:02:48+00:00
+- Latest equity mark: 2026-12-29T04:36:31+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1182.350716 | +18.2351% | 2 |
-| Inverse volatility, risk-matched | 1185.045009 | +18.5045% | 2 |
+| Equal exposure (50% long / 50% short) | 1208.320029 | +20.8320% | 2 |
+| Inverse volatility, risk-matched | 1203.355207 | +20.3355% | 2 |
 
 ### Current inverse-volatility leg sizes
 
