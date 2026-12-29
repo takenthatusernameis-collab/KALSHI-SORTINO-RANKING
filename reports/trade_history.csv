@@ -359,3 +359,5 @@ timestamp_utc,strategy_path,event,ticker,side,quantity,price_usd,notional_usd,pn
 2026-12-28T15:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXCOPPERPERP,short,390.865526,5.4490,2129.8262511740,0.08008648786353461069440300,30,Settled Kalshi funding; positive funding is paid by longs and received by shorts
 2026-12-28T21:00:00+00:00,equal_exposure,FUNDING,KXVVVPERP,long,172.056573,3.5809,616.1173822557,-0E-10,47,Settled Kalshi funding; positive funding is paid by longs and received by shorts
 2026-12-28T21:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXVVVPERP,long,142.584513,3.5809,510.5808826017,-0E-10,29,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-29T05:00:00+00:00,equal_exposure,FUNDING,KXVVVPERP,long,172.056573,3.7720,648.9973933560,-0E-10,47,Settled Kalshi funding; positive funding is paid by longs and received by shorts
+2026-12-29T05:00:00+00:00,inverse_volatility_risk_matched,FUNDING,KXVVVPERP,long,142.584513,3.7720,537.8287830360,-0E-10,29,Settled Kalshi funding; positive funding is paid by longs and received by shorts
