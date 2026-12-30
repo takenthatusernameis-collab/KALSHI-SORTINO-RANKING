@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-29T20:37:54+00:00
+- Last report generated: 2026-12-30T01:33:24+00:00
 - Last successful daily reset (UTC): 2026-12-28
 - Total margin markets in API catalogue: 151
 - True no-expiry PERP contracts tracked: 145
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-29T20:37:54+00:00 | replacement_entry_rejected | KXVVVPERP | KXCOPPERPERP | 2 → 2 | {"rejections": [{"reason": "insufficient_displayed_size:134.122883>1.33", "side": "long", "ticker": "KXVVVPERP"}, {"reason": "insufficient_displayed_size:417.763820>1.00", "side": "short", "ticker": "KXCOPPERPERP"}], "selected_long": ["KXVVVPERP"], "selected_short": ["KXCOPPERPERP"], "warnings": []} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1185.39500436
-- Total return since initial capital: +18.5395%
+- Latest marked equity (USD): 1186.36830595
+- Total return since initial capital: +18.6368%
 - Cash (USD): 1123.75621788
-- Unrealized P&L (USD): +61.63878648
-- Long exposure (USD): 619.91983252
-- Short exposure (USD): 558.28104099
-- Net exposure (USD): +61.63879153
+- Unrealized P&L (USD): +62.61208807
+- Long exposure (USD): 621.41672470
+- Short exposure (USD): 558.80463159
+- Net exposure (USD): +62.61209312
 - Maximum observed drawdown: -5.5381%
-- Equity observations: 113
+- Equity observations: 114
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-29T20:37:54+00:00
+- Latest equity mark: 2026-12-30T01:33:24+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1185.395004 | +18.5395% | 2 |
-| Inverse volatility, risk-matched | 1200.233448 | +20.0233% | 2 |
+| Equal exposure (50% long / 50% short) | 1186.368306 | +18.6368% | 2 |
+| Inverse volatility, risk-matched | 1199.480519 | +19.9481% | 2 |
 
 ### Current inverse-volatility leg sizes
 
