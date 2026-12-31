@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-31T17:33:06+00:00
+- Last report generated: 2026-12-31T22:48:08+00:00
 - Last successful daily reset (UTC): 2026-12-30
 - Total margin markets in API catalogue: 151
 - True no-expiry PERP contracts tracked: 145
@@ -20,21 +20,21 @@
 
 | Strategy | Attempt UTC | Outcome | Selected long | Selected short | Open positions before → after | Details |
 |---|---|---|---|---|---:|---|
-| equal_exposure | 2026-12-31T17:33:06+00:00 | replacement_entry_rejected | KXVVVPERP | KXXRPPERP | 2 → 2 | {"rejections": [{"reason": "insufficient_displayed_size:750.433546>599.81", "side": "short", "ticker": "KXXRPPERP"}], "selected_long": ["KXVVVPERP"], "selected_short": ["KXXRPPERP"], "target_equity": "1100.285665702561593297200759", "warnings": []} |
-| inverse_volatility_risk_matched | 2026-12-31T17:33:06+00:00 | replacement_entry_rejected | KXVVVPERP | KXXRPPERP | 2 → 2 | {"rejections": [{"reason": "insufficient_displayed_size:1082.688063>599.81", "side": "short", "ticker": "KXXRPPERP"}], "selected_long": ["KXVVVPERP"], "selected_short": ["KXXRPPERP"], "warnings": []} |
+| equal_exposure | 2026-12-31T22:48:08+00:00 | existing_book_close_blocked | KXVVVPERP | KXXRPPERP | 2 → 2 | {"reason": "held_market_closed", "ticker": "KXCOPPERPERP"} |
+| inverse_volatility_risk_matched | 2026-12-31T22:48:08+00:00 | existing_book_close_blocked | KXVVVPERP | KXXRPPERP | 2 → 2 | {"reason": "held_market_closed", "ticker": "KXCOPPERPERP"} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1100.70729384
-- Total return since initial capital: +10.0707%
+- Latest marked equity (USD): 1101.86114894
+- Total return since initial capital: +10.1861%
 - Cash (USD): 1182.53477839
-- Unrealized P&L (USD): -81.82748455
-- Long exposure (USD): 564.16127225
-- Short exposure (USD): 645.98875361
-- Net exposure (USD): -81.82748136
+- Unrealized P&L (USD): -80.67362945
+- Long exposure (USD): 564.84339142
+- Short exposure (USD): 645.51701768
+- Net exposure (USD): -80.67362626
 - Maximum observed drawdown: -10.4533%
-- Equity observations: 120
+- Equity observations: 121
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-31T17:33:06+00:00
+- Latest equity mark: 2026-12-31T22:48:08+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1100.707294 | +10.0707% | 2 |
-| Inverse volatility, risk-matched | 952.262231 | -4.7738% | 2 |
+| Equal exposure (50% long / 50% short) | 1101.861149 | +10.1861% | 2 |
+| Inverse volatility, risk-matched | 954.580894 | -4.5419% | 2 |
 
 ### Current inverse-volatility leg sizes
 
@@ -90,8 +90,8 @@ Executed entry notional is actual contract quantity × entry price; target notio
 
 
 - Daily decision time: first scheduled five-minute snapshot at or after 05:00 UTC (the configured cron normally first runs at :02).
-- Last successful equal-exposure reset: 2026-12-30; latest attempt: 2026-12-31T17:33:06+00:00 (replacement_entry_rejected).
-- Last successful inverse-volatility reset: 2026-12-28; latest attempt: 2026-12-31T17:33:06+00:00 (replacement_entry_rejected).
+- Last successful equal-exposure reset: 2026-12-30; latest attempt: 2026-12-31T22:48:08+00:00 (existing_book_close_blocked).
+- Last successful inverse-volatility reset: 2026-12-28; latest attempt: 2026-12-31T22:48:08+00:00 (existing_book_close_blocked).
 - Inverse-volatility sizing: leg weights proportional to 1 / realized daily volatility; risk multiplier matches the equal-exposure pair's estimated daily volatility over the latest up to 62 aligned returns.
 - Minimum aligned observations for risk sizing: 30; maximum leverage: 5.0x. When the cap binds or the risk estimate is unavailable, the report does not claim an exact risk match.
 - The risk match is a historical estimate, not a guarantee of future realized risk. Each path maintains independent cash, positions, funding and P&L.
