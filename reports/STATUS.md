@@ -1,6 +1,6 @@
 # Kalshi Sortino Paper Simulation — STATUS
 
-- Last report generated: 2026-12-30T22:14:58+00:00
+- Last report generated: 2026-12-31T02:42:12+00:00
 - Last successful daily reset (UTC): 2026-12-30
 - Total margin markets in API catalogue: 151
 - True no-expiry PERP contracts tracked: 145
@@ -24,17 +24,17 @@
 | inverse_volatility_risk_matched | 2026-12-30T22:14:58+00:00 | replacement_entry_rejected | KXVVVPERP | KXCOPPERPERP | 2 → 2 | {"rejections": [{"reason": "insufficient_displayed_size:402.485508>286.00", "side": "short", "ticker": "KXCOPPERPERP"}], "selected_long": ["KXVVVPERP"], "selected_short": ["KXCOPPERPERP"], "warnings": []} |
 
 [Full rebalance attempt history](rebalance_diagnostics.csv)
-- Latest marked equity (USD): 1181.91921321
-- Total return since initial capital: +18.1919%
+- Latest marked equity (USD): 1184.39917202
+- Total return since initial capital: +18.4399%
 - Cash (USD): 1182.53477839
-- Unrealized P&L (USD): -0.61556518
-- Long exposure (USD): 590.81264248
-- Short exposure (USD): 591.42820448
-- Net exposure (USD): -0.61556199
+- Unrealized P&L (USD): +1.86439362
+- Long exposure (USD): 594.98656214
+- Short exposure (USD): 593.12216533
+- Net exposure (USD): +1.86439681
 - Maximum observed drawdown: -5.5381%
-- Equity observations: 117
+- Equity observations: 118
 - Equity history start: 2026-12-08T15:01:20+00:00
-- Latest equity mark: 2026-12-30T22:14:58+00:00
+- Latest equity mark: 2026-12-31T02:42:12+00:00
 
 ## Equity curve
 
@@ -76,8 +76,8 @@ Both paths use the same daily Sortino-selected long and short contracts and the 
 
 | Path | Latest equity (USD) | Return since path start | Open positions |
 |---|---:|---:|---:|
-| Equal exposure (50% long / 50% short) | 1181.919213 | +18.1919% | 2 |
-| Inverse volatility, risk-matched | 1174.571816 | +17.4572% | 2 |
+| Equal exposure (50% long / 50% short) | 1184.399172 | +18.4399% | 2 |
+| Inverse volatility, risk-matched | 1172.060563 | +17.2061% | 2 |
 
 ### Current inverse-volatility leg sizes
 
