@@ -67,3 +67,5 @@ equal_exposure,2027-01-01T18:51:30+00:00,2027-01-01,KXVVVPERP,KXXRPPERP,existing
 inverse_volatility_risk_matched,2027-01-01T18:51:30+00:00,2027-01-01,KXVVVPERP,KXXRPPERP,existing_book_close_blocked,"{""reason"": ""held_market_closed"", ""ticker"": ""KXCOPPERPERP""}",2,2
 equal_exposure,2027-01-02T06:29:04+00:00,2027-01-02,KXVVVPERP,KXXRPPERP,existing_book_close_blocked,"{""reason"": ""held_market_closed"", ""ticker"": ""KXCOPPERPERP""}",2,2
 inverse_volatility_risk_matched,2027-01-02T06:29:04+00:00,2027-01-02,KXVVVPERP,KXXRPPERP,existing_book_close_blocked,"{""reason"": ""held_market_closed"", ""ticker"": ""KXCOPPERPERP""}",2,2
+equal_exposure,2027-01-02T13:58:06+00:00,2027-01-02,KXVVVPERP,KXXRPPERP,existing_book_close_blocked,"{""reason"": ""held_market_closed"", ""ticker"": ""KXCOPPERPERP""}",2,2
+inverse_volatility_risk_matched,2027-01-02T13:58:06+00:00,2027-01-02,KXVVVPERP,KXXRPPERP,existing_book_close_blocked,"{""reason"": ""held_market_closed"", ""ticker"": ""KXCOPPERPERP""}",2,2
